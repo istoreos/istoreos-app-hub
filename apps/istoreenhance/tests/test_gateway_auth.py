@@ -73,3 +73,10 @@ class GatewayAuthTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class GatewayControlPortGuidanceTests(unittest.TestCase):
+    def test_pairing_uses_control_port_in_luci_guidance(self):
+        cbi = (ROOT / 'luci-app-istoreenhance/luasrc/model/cbi/istoreenhance.lua').read_text()
+        self.assertIn('ROUTER_IP:ADMIN_PORT', cbi)
+        self.assertIn('HTTPS port is discovered', cbi)
+        self.assertIn('local DNS', cbi)
