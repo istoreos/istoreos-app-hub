@@ -49,7 +49,12 @@ prepare_gateway_auth() {
    mkdir -p "$directory" || exit 1
    temporary="$(mktemp "$directory/.gateway-key.XXXXXX")" || exit 1
    trap 'rm -f "$temporary"' EXIT HUP INT TERM
-   key="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+   # hexdump is available on standard OpenWrt BusyBox images; od is not.
+   if command -v hexdump >/dev/null 2>&1; then
+    key="$(hexdump -v -n 32 -e '1/1 "%02x"' /dev/urandom)"
+   else
+    key="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+   fi
    [ "${#key}" = 64 ] || exit 1
    printf '%s\n' "$key" > "$temporary" || exit 1
    ln "$temporary" "$GATEWAY_KEY_FILE" 2>/dev/null || [ -f "$GATEWAY_KEY_FILE" ]
