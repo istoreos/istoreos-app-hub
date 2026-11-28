@@ -71,8 +71,6 @@ class GatewayAuthTests(unittest.TestCase):
         self.assertIn('ks-cli gateway use gateway', cbi)
         self.assertIn('KSPEEDER_GATEWAY_KEY_FILE', INIT.read_text())
 
-if __name__ == '__main__':
-    unittest.main()
 
 class GatewayControlPortGuidanceTests(unittest.TestCase):
     def test_pairing_uses_control_port_in_luci_guidance(self):
@@ -80,3 +78,6 @@ class GatewayControlPortGuidanceTests(unittest.TestCase):
         self.assertIn('ROUTER_IP:ADMIN_PORT', cbi)
         self.assertIn('HTTPS port is discovered', cbi)
         self.assertIn('local DNS', cbi)
+
+if __name__ == '__main__':
+    unittest.main()

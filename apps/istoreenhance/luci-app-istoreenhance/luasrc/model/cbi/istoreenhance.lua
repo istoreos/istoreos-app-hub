@@ -19,7 +19,7 @@ o.description = translate("Resolve KSpeeder gateway domains to this router LAN I
 
 local gateway_key = s:option(DummyValue, "_gateway_key", translate("Gateway authentication key"))
 gateway_key.template = "istoreenhance_gateway_key"
-gateway_key.description = translate("Enable gateway mode and save/apply to generate a key. Run ks-cli gateway use gateway --address ROUTER_IP:PORT and enter this key once. The client remembers the IP and port; changing them requires pairing again. The key authorizes pairing only, not every LAN request.")
+gateway_key.description = translate("Enable gateway mode and save/apply to generate a key. Run ks-cli gateway use gateway --address ROUTER_IP:ADMIN_PORT (default 5003) and enter this key once. The HTTPS port is discovered automatically. Pairing succeeds only when the key and local DNS match this router IP. The key authorizes pairing only, not every LAN request.")
 
 s:option(Value, "adminport", translate("Admin Port")).rmempty=false
 

@@ -6,7 +6,7 @@ same catalog used by the admin API, and the init script consumes it.
 
 ## KSpeeder runs on the gateway
 
-Enable **Gateway mode** in LuCI only on a trusted home or office LAN. Do not expose the gateway or management ports to the public Internet. Save/apply to generate a private pairing key, then pair ks-cli once with the explicit router IP and port. Changing the address requires pairing again. The client checks matching LAN DNS before direct business traffic; no relay fallback is started. The key authorizes pairing only, not every LAN request.
+Enable **Gateway mode** in LuCI only on a trusted home or office LAN. Do not expose the gateway or management ports to the public Internet. Save/apply to generate a private pairing key, then pair ks-cli once with the explicit router IP and control/management port (default 5003); the HTTPS business port is discovered automatically. Pairing also requires the client system DNS results for all gateway names to match that IP. Changing the address requires pairing again. The client checks matching LAN DNS before direct business traffic; no relay fallback is started. The key authorizes pairing only, not every LAN request.
 
  When KSpeeder is enabled, the init script:
 

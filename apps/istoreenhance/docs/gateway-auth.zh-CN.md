@@ -4,7 +4,7 @@
 
 开启后保存应用：生成并保留 /etc/kspeeder/gateway.key（0600、conffile），在 LuCI 管理页显示/隐藏与复制；密钥不进入 UCI 或 KSpeeder 管理 API。OpenWrt 优先用 hexdump 生成随机密钥，旧二进制不支持 --gateway-auth-version=1 时拒绝开启。
 
-客户端执行 ks-cli gateway use gateway --address 路由器IP:端口 并输入一次同样密钥。通过 TLS 配对成功后客户端只保存固定 IP/端口，不保存密钥；业务不走认证隧道。IP/端口变化重新配对，错误密钥不覆盖旧配置。密钥用于配对，不是所有 LAN 请求的访问控制，更换密钥不会撤销已完成的配对。
+客户端执行 ks-cli gateway use gateway --address 路由器IP:管理端口（默认 5003） 并输入一次同样密钥。控制端口先返回 HTTPS 业务端口，然后在同一 IP 的 HTTPS 端口验证密钥；所有网关域名的本机 DNS 也须匹配该 IP 才保存。支持 --key KEY、--key-file 或隐藏提示；HTTP 不传明文密钥。客户端只保存控制和 HTTPS 业务两个固定地址，不保存密钥；业务不走认证隧道。IP/端口变化重新配对，错误密钥不覆盖旧配置。密钥用于配对，不是所有 LAN 请求的访问控制，更换密钥不会撤销已完成的配对。
 
 网关开关恢复原有 DNS 行为：从 gateway-domains.conf 仅读取 gateway 项映射到 LAN IPv4，幂等注册专属 hosts 文件；关闭、停止或禁用服务时清理文件和注册，不改其他 DNS 条目。loopback 域名不映射到路由器。KSpeeder 网页继续提供原 hosts/dnsmasq/OpenWrt 配置生成器。
 
