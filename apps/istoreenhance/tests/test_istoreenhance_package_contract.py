@@ -18,7 +18,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         makefile = self.read("istoreenhance/Makefile")
 
         self.assertIn("PKG_SOURCE_DATE:=0.9.1", makefile)
-        self.assertIn("PKG_RELEASE:=2", makefile)
+        self.assertIn("PKG_RELEASE:=3", makefile)
         self.assertIn("PKG_SOURCE:=iStoreEnhance-binary-$(PKG_SOURCE_DATE).tar.gz", makefile)
         self.assertIn(
             "PKG_SOURCE_URL:=https://github.com/kspeeder/docker_kspeeder/releases/download/v$(PKG_SOURCE_DATE)/",
@@ -34,7 +34,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         makefile = self.read("app-meta-istoreenhance/Makefile")
 
         self.assertIn("PKG_VERSION:=0.9.1", makefile)
-        self.assertIn("PKG_RELEASE:=13", makefile)
+        self.assertIn("PKG_RELEASE:=14", makefile)
         self.assertIn("META_ARCH:=x86_64 aarch64 arm", makefile)
         self.assertIn(
             "META_DESCRIPTION:=KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。",
@@ -150,48 +150,14 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         self.assertIn("./files/gateway-domains.conf", makefile)
         self.assertIn("$(1)/usr/share/kspeeder/gateway-domains.conf", makefile)
 
-    def test_gateway_mode_uses_manifest_and_manages_dnsmasq(self):
+    def test_gateway_mode_defaults_local_and_only_cleans_legacy_dns(self):
         config = self.read("istoreenhance/files/istoreenhance.config")
         init = self.read("istoreenhance/files/istoreenhance.init")
-
         self.assertIn("option gateway_mode '0'", config)
         self.assertIn("config_get_bool gateway_mode $1 gateway_mode 0", init)
-        self.assertIn('GATEWAY_DOMAINS_FILE="/usr/share/kspeeder/gateway-domains.conf"', init)
-        self.assertIn('GATEWAY_DNSMASQ_HOSTS="/tmp/kspeeder-gateway.hosts"', init)
-        self.assertIn("render_gateway_dns_config", init)
-        self.assertIn("apply_gateway_dns", init)
         self.assertIn("remove_gateway_dns", init)
-        self.assertIn("register_gateway_hosts", init)
-        self.assertIn("unregister_gateway_hosts", init)
-        self.assertIn("addnhosts", init)
-        self.assertIn("/etc/init.d/dnsmasq reload", init)
-        self.assertIn('$1 == "gateway"', init)
-        self.assertNotIn('address=/.linkease.net/', init)
-
-    def test_dnsmasq_renderer_maps_gateway_domains_but_not_loopback_domains(self):
-        init = ROOT / "istoreenhance/files/istoreenhance.init"
-        with tempfile.TemporaryDirectory() as directory:
-            directory = Path(directory)
-            manifest = directory / "domains.conf"
-            output = directory / "dnsmasq.conf"
-            manifest.write_text(
-                "gateway registry.linkease.net\n"
-                "gateway dl-npm.linkease.net\n"
-                "loopback registry-relay.linkease.net\n",
-                encoding="utf-8",
-            )
-            script = f"""
-                . {init}
-                GATEWAY_DOMAINS_FILE={manifest}
-                render_gateway_dns_config 192.168.9.1 {output}
-            """
-            result = subprocess.run(["sh", "-c", script], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(
-                output.read_text(encoding="utf-8"),
-                "192.168.9.1 registry.linkease.net\n"
-                "192.168.9.1 dl-npm.linkease.net\n",
-            )
+        self.assertNotIn("apply_gateway_dns", init)
+        self.assertNotIn("render_gateway_dns_config", init)
 
     def test_chinese_catalog_is_valid_gettext(self):
         msgfmt = shutil.which("msgfmt")
@@ -205,41 +171,28 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_gateway_dns_lifecycle_registers_reloads_and_cleans_up(self):
+    def test_legacy_dns_cleanup_is_idempotent(self):
         init = ROOT / "istoreenhance/files/istoreenhance.init"
         with tempfile.TemporaryDirectory() as directory:
-            directory = Path(directory)
-            manifest = directory / "domains.conf"
-            hosts = directory / "gateway.hosts"
-            registered = directory / "registered"
-            reloads = directory / "reloads"
-            manifest.write_text(
-                "gateway registry.linkease.net\n"
-                "loopback registry-relay.linkease.net\n",
-                encoding="utf-8",
-            )
+            hosts = Path(directory) / "gateway.hosts"
+            registered = Path(directory) / "registered"
+            reloads = Path(directory) / "reloads"
+            hosts.touch()
+            registered.touch()
             script = f"""
-                . {init}
-                GATEWAY_DOMAINS_FILE={manifest}
-                GATEWAY_DNSMASQ_HOSTS={hosts}
-                gateway_lan_ip() {{ printf '%s\\n' 192.168.9.1; }}
-                gateway_hosts_registered() {{ test -e {registered}; }}
-                register_gateway_hosts() {{ : > {registered}; }}
-                unregister_gateway_hosts() {{ rm -f {registered}; }}
-                reload_dnsmasq() {{ printf '%s\\n' reload >> {reloads}; }}
-                logger() {{ :; }}
-                gateway_mode=1
-                apply_gateway_dns
-                test -s {hosts}
-                test -e {registered}
-                gateway_mode=0
-                apply_gateway_dns
-                test ! -e {hosts}
-                test ! -e {registered}
+                . '{init}'
+                GATEWAY_DNSMASQ_HOSTS='{hosts}'
+                gateway_hosts_registered() {{ test -e '{registered}'; }}
+                unregister_gateway_hosts() {{ rm -f '{registered}'; }}
+                reload_dnsmasq() {{ echo reload >> '{reloads}'; }}
+                remove_gateway_dns
+                remove_gateway_dns
             """
             result = subprocess.run(["sh", "-c", script], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(reloads.read_text(encoding="utf-8"), "reload\nreload\n")
+            self.assertFalse(hosts.exists())
+            self.assertFalse(registered.exists())
+            self.assertEqual(reloads.read_text(), "reload\n")
 
     def test_luci_exposes_gateway_mode_and_links_to_kspeeder_domain_catalog(self):
         cbi = self.read("luci-app-istoreenhance/luasrc/model/cbi/istoreenhance.lua")
@@ -265,7 +218,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
 
         self.assertIn("+luci-lib-linkeaseauth", makefile)
         self.assertIn("+linkease-app-entry", makefile)
-        self.assertIn("PKG_VERSION:=0.9.1-r3", makefile)
+        self.assertIn("PKG_VERSION:=0.9.1-r4", makefile)
         self.assertRegex(makefile, r"(?m)^PKG_RELEASE:=$")
         self.assertIn('http = require "luci.http"', controller)
         self.assertIn('resolver = require("luci.model.linkease.apps_openwrt").new()', controller)

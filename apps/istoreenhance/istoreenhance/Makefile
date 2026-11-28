@@ -12,7 +12,7 @@ PKG_ARCH_ISTOREENHANCE:=$(ARCH)
 PKG_NAME:=istoreenhance
 # use PKG_SOURCE_DATE instead of PKG_VERSION for compitable
 PKG_SOURCE_DATE:=0.9.1
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 ARCH_HEXCODE:=
 ifeq ($(ARCH),x86_64)
 ARCH_HEXCODE=8664
@@ -52,6 +52,7 @@ endef
 
 define Package/$(PKG_NAME)/conffiles
 /etc/config/istoreenhance
+/etc/kspeeder/gateway.key
 endef
 
 define Package/$(PKG_NAME)/postinst
