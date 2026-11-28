@@ -1,7 +1,7 @@
 # KaiPlus and CLASSIC KAI
 
 KaiPlus is the Reasonix product (`reasonix-kai`). CLASSIC KAI is the existing
-OpenCode product (`opencode` + the KAI gateway and embedded Web UI). “Classic”
+OpenCode product (the official `opencode` package + the KAI gateway and embedded Web UI). “Classic”
 names the product line; it does not pin an obsolete KAI binary version.
 
 `luci-app-kaiplus` owns both management tabs:
@@ -33,20 +33,25 @@ path rather than a browser port.
 
 ## Optional classic runtime
 
-Installing `luci-app-kaiplus` does not install `kai`, `kai_session`, `kai-agent`,
+Installing `luci-app-kaiplus` does not install `kai`, `opencode`, `kai-runtime-tools`, `kai-agent`,
 or `luci-app-kai`. The CLASSIC KAI tab remains available when KAI is absent and
 offers installation through a POST/CSRF-protected taskd job:
 
 ```sh
-/bin/is-opkg install kai
+/bin/is-opkg update
+/bin/is-opkg install kai app-meta-opencode opencode luci-app-opencode luci-app-mise mise-runtime kai-runtime-tools kai-agent
 ```
 
-The `kai` package pulls in `kai_session` and the mandatory `kai-agent` bundle,
-including the local `kai-skills` files. The classic tab implements its own
+The `kai` package pulls in the official `opencode` runtime, offline
+`kai-runtime-tools`, the mandatory skills bootstrap prerequisites, and the
+`kai-agent` core. The core contains configuration/instructions but no skills
+payload. The install task chooses the existing Classic data-directory default
+when needed, then installs the public managed `istoreos/on-device` collection
+into its OpenCode user profile. The classic tab implements its own
 configuration and status view, so it does not need the standalone
 `luci-app-kai` page. Its standalone source recipe and `syncapps.yaml` LuCI
 mapping have been removed. Existing KAI runtime configuration and data are
-reused; `kai`, `kai_session`, and `kai-agent` remain packaged separately.
+reused; `kai`, `opencode`, `kai-runtime-tools`, and `kai-agent` remain packaged separately.
 Do not restore `app-meta-kai` or `luci-app-kai`.
 
 After installation, the classic tab reloads to show Enable, Data directory,
@@ -56,22 +61,34 @@ data directories to run both products together. Opening CLASSIC KAI
 uses the shared `linkease_apps/open?id=kai` entry resolver, including the
 configured authentication and access URL behavior.
 
-The installed classic tab also provides **Update CLASSIC KAI**. The task
-refreshes the iStore package index and runs:
+`luci-app-kaiplus` records its minimum compatible Classic package version in
+`/usr/share/kaiplus/classic-version`. The installed classic tab shows
+**Update CLASSIC KAI** only when the installed `kai` package is older. An equal
+or newer package does not show an update, so a future release is never pulled
+back to the LuCI package's internal version. opkg and APK use their native
+version comparators; the shared `0.0.30-2` marker becomes `0.0.30-r2` on APK.
+
+Before changing packages, the task refreshes the iStore index and verifies
+that every required package exists, `kai` and `kai-agent` meet the internal
+version, and the official OpenCode package meets its runtime contract. It then
+installs the latest available compatible versions:
 
 ```sh
 /bin/is-opkg update
-/bin/is-opkg upgrade kai kai_session
+/bin/is-opkg install kai app-meta-opencode opencode luci-app-opencode luci-app-mise mise-runtime kai-runtime-tools kai-agent
 ```
 
-This explicitly upgrades only the classic gateway and runtime engine. It does
+This installs or upgrades only the classic gateway, official runtime, tools,
+and Agent core, then upgrades the managed public skills selection. It does
 not upgrade `luci-app-kai` or the KaiPlus runtime. `kai-agent` remains a mandatory
 dependency of `kai`, with a minimum-version requirement; the package manager
-can upgrade it when required by a new KAI package. Skills-only updates can
-still release `kai-agent` independently.
+can upgrade it when required by a new KAI package. Skills-only updates use the
+public `kai-skills` stable channel and do not require a new `kai-agent` package.
 Updates come from the published iStore package feed; publishing only GitHub
 binary archives does not make a version available here. Build and publish the
-corresponding IPK/APK packages to the feed first. Normal package upgrades
+corresponding IPK/APK packages to the feed first. An incomplete or older feed
+is rejected before package installation, preventing an old KAI package from
+overwriting a manual or newer deployment. Normal package upgrades
 preserve `/etc/config/kai` and the external KAI data directory. A previously
 running, enabled classic service is restarted after the update; otherwise it
 is stopped to preserve its prior inactive state. KaiPlus is not restarted.
@@ -81,7 +98,7 @@ success. Installation and updating share the same task ID to prevent overlap.
 ## Package versions and checks
 
 The pending package set uses `kaiplus 1.0.25-r4`,
-`luci-app-kaiplus 1.0.11-r5`, and `app-meta-kaiplus 1.0.25-r14`. The runtime
+`luci-app-kaiplus 1.0.11-r7`, and `app-meta-kaiplus 1.0.25-r16`. The runtime
 recipe consumes `kaiplus-binary-1.0.25.tar.gz` from the
 `kaiplus-runtime-v1.0.25` GitHub release, built from Reasonix commit
 `f6913b1fb322b8b6f8e3d9795580510cb703e30d`. Its SHA-256 is

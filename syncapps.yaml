@@ -354,8 +354,8 @@ apps:
         services:
             - local: apps/kai/kai
               remote: openwrt-app-actions/applications/kai
-            - local: apps/kai/kai_session
-              remote: openwrt-app-actions/applications/kai_session
+            - local: apps/kai/kai-runtime-tools
+              remote: openwrt-app-actions/applications/kai-runtime-tools
             - local: apps/kai/kai-agent
               remote: openwrt-app-actions/applications/kai-agent
         luci: []

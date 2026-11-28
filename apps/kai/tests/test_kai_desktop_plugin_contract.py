@@ -23,7 +23,7 @@ class KaiDesktopPluginContractTest(unittest.TestCase):
             self.assertFalse((package.stage / directory).exists())
         self.assertFalse((package.stage / "usr/share/kai/kai-plugin.json").exists())
         self.assertFalse((package.stage / "usr/share/kai/www/logo.png").exists())
-        for relative in ("usr/sbin/kai_bin", "usr/libexec/kai-session-launch", "etc/init.d/kai", "etc/config/kai"):
+        for relative in ("usr/sbin/kai_bin", "usr/libexec/kai-engine-launch", "etc/init.d/kai", "etc/config/kai"):
             self.assertTrue((package.stage / relative).is_file(), relative)
         makefile = (ROOT / "kai/Makefile").read_text()
         self.assertIn("+luci-lib-linkeaseauth", makefile)

@@ -16,7 +16,7 @@ class OpenCodeContractTest(unittest.TestCase):
         runtime = self.read("opencode/files/opencode-runtime.lua")
         package = self.read("opencode/files/opencode-package.lua")
         self.assertIn("PKG_VERSION:=2.4.1", recipe)
-        self.assertIn("PKG_RELEASE:=4", recipe)
+        self.assertIn("PKG_RELEASE:=5", recipe)
         self.assertIn("@opencode/cli-linux-x64-baseline-musl", runtime)
         self.assertIn("@opencode/cli-linux-arm64-musl", runtime)
         self.assertIn("candidate.version=='24.22.1'", runtime)
@@ -31,6 +31,13 @@ class OpenCodeContractTest(unittest.TestCase):
         self.assertIn("AGENTFLOW_PROVIDER_MODE", runtime)
         self.assertIn("function M.provider_status(value)", package)
         self.assertIn("action=='provider-status'", self.read("opencode/files/runtime-cli.lua"))
+        self.assertIn("action=='provider-contract'", self.read("opencode/files/runtime-cli.lua"))
+        self.assertIn("function M.provider_profile(root,workspace,create)", runtime)
+        self.assertIn("function M.provider(profile,workspace,args)", package)
+        self.assertIn("action=='provider-prepare'", self.read("opencode/files/runtime-cli.lua"))
+        self.assertIn("action=='provider-exec'", self.read("opencode/files/runtime-cli.lua"))
+        self.assertIn("provider and provider.config", package)
+        self.assertIn("n.chdir(provider.workspace)", package)
 
     def test_terminal_and_gateway_are_private_and_authenticated(self):
         init = self.read("opencode/files/opencode.init")
@@ -69,7 +76,7 @@ class OpenCodeContractTest(unittest.TestCase):
         self.assertIn("前往运行时环境", status)
         self.assertIn("!storageReady", status)
         self.assertIn("PKG_VERSION:=0.1.0-r3", luci_recipe)
-        self.assertIn("PKG_RELEASE:=6", meta_recipe)
+        self.assertIn("PKG_RELEASE:=7", meta_recipe)
 
     def test_registration_and_sync_are_owned_by_plugin(self):
         recipe = self.read("opencode/Makefile")

@@ -24,3 +24,15 @@ OpenCode 是独立编码代理插件。`opencode` 运行包拥有固定发布、
 无头设备按 OpenCode 官方文档在终端运行 `opencode auth login`。也可以使用 API key 登录，但密钥应通过终端 stdin 交给 OpenCode，不保存到 UCI 或 LuCI 表单。
 
 AgentFlow 从系统 PATH 发现 `/usr/bin/opencode`，并通过 `/usr/share/coding-agents.d/opencode.json` 的轻量状态命令和管理入口识别该提供方。
+
+受信系统提供方可以复用同一个已校验 release，而不共享交互式 OpenCode 的
+HOME、XDG 数据或工作目录：
+
+```sh
+/usr/libexec/opencode-runtime provider-prepare PROFILE_ROOT WORKSPACE
+/usr/libexec/opencode-runtime provider-exec PROFILE_ROOT WORKSPACE serve --hostname 127.0.0.1 --port PORT
+```
+
+两个入口仅允许 root 调用，路径必须是安全、规范的持久化 `/mnt` 绝对路径。
+`provider-exec` 不安装或下载 runtime；OpenCode 尚未准备好时会直接失败。普通
+`/usr/bin/opencode` 仍降权到专用 `opencode` 用户，AgentFlow 的受控模式也保持不变。
