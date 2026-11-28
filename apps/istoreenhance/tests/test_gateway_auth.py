@@ -11,9 +11,13 @@ class GatewayAuthTests(unittest.TestCase):
     def test_key_generation_is_private_stable_and_disabled_by_default(self):
         with tempfile.TemporaryDirectory() as directory:
             key = Path(directory) / 'gateway.key'
+            binary = Path(directory) / 'iStoreEnhance'
+            binary.write_text('#!/bin/sh\nprintf \"1\\n\"\n')
+            binary.chmod(0o755)
             script = f"""
                 . '{INIT}'
                 GATEWAY_KEY_FILE='{key}'
+                GATEWAY_BINARY='{binary}'
                 gateway_mode=0
                 prepare_gateway_auth
                 test ! -e '{key}' || exit 10
@@ -27,6 +31,18 @@ class GatewayAuthTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertRegex(key.read_text().strip(), r'^[0-9a-f]{64}$')
             self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+
+    def test_old_binary_cannot_enable_gateway(self):
+        with tempfile.TemporaryDirectory() as directory:
+            key = Path(directory) / 'key'
+            result = subprocess.run(['sh', '-c', f". '{INIT}'; GATEWAY_BINARY=/bin/false; GATEWAY_KEY_FILE='{key}'; gateway_mode=1; prepare_gateway_auth"], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(key.exists())
+
+    def test_explicit_pairing_does_not_rewrite_lan_dns(self):
+        init = INIT.read_text()
+        self.assertNotIn('apply_gateway_dns', init)
+        self.assertNotIn('register_gateway_hosts()', init.replace('unregister_gateway_hosts()', ''))
 
     def test_luci_displays_key_without_allowing_weak_password(self):
         cbi = (ROOT / 'luci-app-istoreenhance/luasrc/model/cbi/istoreenhance.lua').read_text()
