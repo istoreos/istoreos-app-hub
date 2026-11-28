@@ -57,10 +57,13 @@ class GatewayAuthTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(key.exists())
 
-    def test_explicit_pairing_does_not_rewrite_lan_dns(self):
+    def test_pairing_preserves_gateway_dns_and_warns_about_public_networks(self):
         init = INIT.read_text()
-        self.assertNotIn('apply_gateway_dns', init)
-        self.assertNotIn('register_gateway_hosts()', init.replace('unregister_gateway_hosts()', ''))
+        self.assertIn('apply_gateway_dns', init)
+        self.assertIn('register_gateway_hosts()', init.replace('unregister_gateway_hosts()', ''))
+        cbi = (ROOT / 'luci-app-istoreenhance/luasrc/model/cbi/istoreenhance.lua').read_text()
+        self.assertIn('trusted home or office LAN', cbi)
+        self.assertIn('public Internet', cbi)
 
     def test_luci_displays_key_without_allowing_weak_password(self):
         cbi = (ROOT / 'luci-app-istoreenhance/luasrc/model/cbi/istoreenhance.lua').read_text()

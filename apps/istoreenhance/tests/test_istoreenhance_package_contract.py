@@ -150,14 +150,14 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         self.assertIn("./files/gateway-domains.conf", makefile)
         self.assertIn("$(1)/usr/share/kspeeder/gateway-domains.conf", makefile)
 
-    def test_gateway_mode_defaults_local_and_only_cleans_legacy_dns(self):
+    def test_gateway_mode_defaults_local_and_restores_gateway_dns(self):
         config = self.read("istoreenhance/files/istoreenhance.config")
         init = self.read("istoreenhance/files/istoreenhance.init")
         self.assertIn("option gateway_mode '0'", config)
         self.assertIn("config_get_bool gateway_mode $1 gateway_mode 0", init)
         self.assertIn("remove_gateway_dns", init)
-        self.assertNotIn("apply_gateway_dns", init)
-        self.assertNotIn("render_gateway_dns_config", init)
+        self.assertIn("apply_gateway_dns", init)
+        self.assertIn("render_gateway_dns_config", init)
 
     def test_chinese_catalog_is_valid_gettext(self):
         msgfmt = shutil.which("msgfmt")
