@@ -32,6 +32,24 @@ class GatewayAuthTests(unittest.TestCase):
             self.assertRegex(key.read_text().strip(), r'^[0-9a-f]{64}$')
             self.assertEqual(key.stat().st_mode & 0o777, 0o600)
 
+    def test_key_generation_works_without_od_on_openwrt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            key = Path(directory) / 'key'
+            script = f"""
+                . '{INIT}'
+                GATEWAY_KEY_FILE='{key}'
+                gateway_mode=1
+                gateway_binary() {{ echo 1; }}
+                GATEWAY_BINARY=gateway_binary
+                od() {{ return 127; }}
+                hexdump() {{ printf '%s' '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'; }}
+                prepare_gateway_auth
+            """
+            result = subprocess.run(['sh', '-c', script], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertRegex(key.read_text().strip(), r'^[0-9a-f]{64}$')
+            self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+
     def test_old_binary_cannot_enable_gateway(self):
         with tempfile.TemporaryDirectory() as directory:
             key = Path(directory) / 'key'
