@@ -9,3 +9,5 @@
 网关开关恢复原有 DNS 行为：从 gateway-domains.conf 仅读取 gateway 项映射到 LAN IPv4，幂等注册专属 hosts 文件；关闭、停止或禁用服务时清理文件和注册，不改其他 DNS 条目。loopback 域名不映射到路由器。KSpeeder 网页继续提供原 hosts/dnsmasq/OpenWrt 配置生成器。
 
 客户端仅在本次业务的所有网关 DNS 结果匹配配对 IP 时直连，不匹配就停止，无 relay 兜底；DNS 必须可信稳定。客户端无需运行本机 KSpeeder。此模式不防恶意 LAN 中的地址冒用、DNS 检查与使用之间的变化或跨网络相同 IP 的替换。
+
+服务端仅在显式启用网关时允许 RFC1918/ULA 的真实连接来源直连下载路由；默认仍只允许 localhost，公网来源及伪造 X-Forwarded-For 不会被放行。Docker registry 的原有访问策略保持不变，公网警告不能替代路由器防火墙。
