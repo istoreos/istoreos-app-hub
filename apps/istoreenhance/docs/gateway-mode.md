@@ -6,7 +6,9 @@ same catalog used by the admin API, and the init script consumes it.
 
 ## KSpeeder runs on the gateway
 
-Enable **Gateway mode** in LuCI. When KSpeeder is enabled, the init script:
+Enable **Gateway mode** in LuCI only on a trusted home or office LAN. Do not expose the gateway or management ports to the public Internet. Save/apply to generate a private pairing key, then pair ks-cli once with the explicit router IP and port. Changing the address requires pairing again. The client checks matching LAN DNS before direct business traffic; no relay fallback is started. The key authorizes pairing only, not every LAN request.
+
+ When KSpeeder is enabled, the init script:
 
 1. reads the active LAN IPv4 address;
 2. writes the manifest's `gateway` entries to
@@ -34,6 +36,6 @@ The manifest also lists two `loopback` domains:
 - `registry-relay.linkease.net`
 - `ghcr-relay.linkease.net`
 
-These names belong to ks-cli's per-client Docker relay. They must continue to
+These names are reserved for client loopback compatibility; LAN direct mode does not start a Docker relay. They must continue to
 resolve to `127.0.0.1` on each client and must never be mapped to the gateway
 or to a remote KSpeeder node.

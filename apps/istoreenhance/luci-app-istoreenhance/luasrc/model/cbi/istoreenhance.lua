@@ -15,11 +15,11 @@ s:option(Flag, "enabled", translate("Enable")).rmempty=false
 
 o = s:option(Flag, "gateway_mode", translate("Gateway mode"))
 o.rmempty = false
-o.description = translate("Allow explicitly paired clients to use this router as a KSpeeder gateway. Clients remain local until configured with the gateway key; LAN DNS is unchanged.")
+o.description = translate("Resolve KSpeeder gateway domains to this router LAN IP and allow explicit client pairing. Use only on a trusted home or office LAN; do not expose gateway or management ports to the public Internet.")
 
 local gateway_key = s:option(DummyValue, "_gateway_key", translate("Gateway authentication key"))
 gateway_key.template = "istoreenhance_gateway_key"
-gateway_key.description = translate("Enable gateway mode and save/apply to generate a key. On each client run ks-cli gateway use gateway --address ROUTER_IP:PORT and enter this key. Copy it only through a trusted router management connection.")
+gateway_key.description = translate("Enable gateway mode and save/apply to generate a key. Run ks-cli gateway use gateway --address ROUTER_IP:PORT and enter this key once. The client remembers the IP and port; changing them requires pairing again. The key authorizes pairing only, not every LAN request.")
 
 s:option(Value, "adminport", translate("Admin Port")).rmempty=false
 

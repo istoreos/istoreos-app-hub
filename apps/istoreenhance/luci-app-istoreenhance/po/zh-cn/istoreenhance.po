@@ -69,3 +69,9 @@ msgstr "显示 / 隐藏"
 
 msgid "Enable gateway mode and save/apply first."
 msgstr "请先启用网关模式并保存应用。"
+
+msgid "Resolve KSpeeder gateway domains to this router LAN IP and allow explicit client pairing. Use only on a trusted home or office LAN; do not expose gateway or management ports to the public Internet."
+msgstr "通过 dnsmasq 将网关域名解析到本路由器 LAN IP，并允许客户端显式配对。仅用于可信家庭／办公局域网，不建议在公网开启 gateway，请勿将网关端口或管理端口映射到公网。"
+
+msgid "Enable gateway mode and save/apply to generate a key. Run ks-cli gateway use gateway --address ROUTER_IP:PORT and enter this key once. The client remembers the IP and port; changing them requires pairing again. The key authorizes pairing only, not every LAN request."
+msgstr "开启网关模式并保存应用后生成密钥。客户端执行 ks-cli gateway use gateway --address 路由器IP:端口，输入一次相同密钥即可。客户端固定使用该 IP 和端口，变更后需要重新配对。密钥仅用于配对，不对所有局域网请求进行鉴权。"
