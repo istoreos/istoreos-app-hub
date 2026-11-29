@@ -112,5 +112,31 @@ class GatewayOptionalStartupTests(unittest.TestCase):
         self.assertNotIn('ghcr-relay', manifest)
 
 
+class GatewayEffectiveStatusTests(unittest.TestCase):
+    def test_luci_status_uses_actual_running_gateway_state(self):
+        controller = ROOT/'luci-app-istoreenhance/luasrc/controller/istoreenhance.lua'
+        for prepared_failed, effective in [(False, False), (False, True), (True, True)]:
+            with self.subTest(prepared_failed=prepared_failed, effective=effective):
+                # Exercise the actual controller function; stub only OpenWrt IO.
+                script = f"""
+                    module = function() end
+                    package.seeall = function() end
+                    local result
+                    package.preload['luci.sys'] = function() return {{call=function() return 0 end,exec=function() return '{{"schema_version":1,"enabled":{str(effective).lower()}}}' end}} end
+                    package.preload['luci.jsonc'] = function() return {{parse=function() return {{schema_version=1,enabled={str(effective).lower()}}} end}} end
+                    package.preload['nixio.fs'] = function() return {{readfile=function() return '{"failed" if prepared_failed else "enabled"}\\n' end}} end
+                    package.preload['luci.model.uci'] = function() return {{cursor=function() return {{get_first=function(_,_,_,option) if option=='gateway_mode' then return '1' else return '5003' end end}} end}} end
+                    package.preload['luci.dispatcher'] = function() return {{build_url=function() return '' end}} end
+                    package.preload['luci.http'] = function() return {{}} end
+                    package.preload['luci.model.linkease.apps_openwrt'] = function() return {{new=function() return {{}} end}} end
+                    package.preload['luci.model.linkease.apps_compat'] = function() return {{new=function() return {{legacy_status=function(_,_,fields) result=fields end}} end}} end
+                    dofile('{controller}')
+                    istoreenhance_status()
+                    assert(result.gateway_failed == {str(prepared_failed or not effective).lower()}, 'LuCI hid an ineffective gateway')
+                """
+                result = subprocess.run(['lua','-'],input=script,capture_output=True,text=True)
+                self.assertEqual(result.returncode,0,result.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
