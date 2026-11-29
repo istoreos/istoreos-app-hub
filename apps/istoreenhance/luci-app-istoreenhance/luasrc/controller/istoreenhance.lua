@@ -20,6 +20,7 @@ function istoreenhance_status()
 	local sys = require "luci.sys"
 	local uci = require "luci.model.uci".cursor()
 	compat():legacy_status("kspeeder", {
+		gateway_failed = require("nixio.fs").readfile("/var/run/kspeeder-gateway.status") == "failed\n",
 		running = sys.call("pidof iStoreEnhance >/dev/null") == 0,
 		port = uci:get_first("istoreenhance", "istoreenhance", "adminport") or "5003"
 	})

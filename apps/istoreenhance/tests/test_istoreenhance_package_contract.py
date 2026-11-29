@@ -34,7 +34,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         makefile = self.read("app-meta-istoreenhance/Makefile")
 
         self.assertIn("PKG_VERSION:=0.9.1", makefile)
-        self.assertIn("PKG_RELEASE:=14", makefile)
+        self.assertIn("PKG_RELEASE:=15", makefile)
         self.assertIn("META_ARCH:=x86_64 aarch64 arm", makefile)
         self.assertIn(
             "META_DESCRIPTION:=KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。",
@@ -143,7 +143,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
                 """.split()
             ),
         )
-        self.assertEqual(loopback, ["ghcr-relay.linkease.net", "registry-relay.linkease.net"])
+        self.assertEqual(loopback, [])
 
     def test_runtime_package_installs_gateway_domain_manifest(self):
         makefile = self.read("istoreenhance/Makefile")

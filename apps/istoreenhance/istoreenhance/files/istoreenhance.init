@@ -8,6 +8,7 @@ GATEWAY_KEY_FILE="/etc/kspeeder/gateway.key"
 
 GATEWAY_BINARY="/usr/sbin/iStoreEnhance"
 GATEWAY_DNSMASQ_HOSTS="/tmp/kspeeder-gateway.hosts"
+GATEWAY_STATUS_FILE="/var/run/kspeeder-gateway.status"
 
 write_mirrors_config() {
     local filename="$1"
@@ -188,13 +189,22 @@ start_service() {
     return 2
   fi
 
- prepare_gateway_auth || {
-  logger -t istoreenhance "gateway mode: cannot provision private authentication key"
-  remove_gateway_dns
-  return 1
- }
- apply_gateway_dns || { remove_gateway_dns; return 1; }
-	
+ # Gateway setup is optional. Never stop the original local service on failure.
+ local gateway_ready=0
+ if [ "$gateway_mode" = 1 ]; then
+  if prepare_gateway_auth && apply_gateway_dns; then
+   gateway_ready=1
+   printf 'enabled\n' > "$GATEWAY_STATUS_FILE"
+  else
+   logger -t istoreenhance "gateway initialization failed; local service remains available"
+   remove_gateway_dns || logger -t istoreenhance "gateway DNS cleanup failed"
+   printf 'failed\n' > "$GATEWAY_STATUS_FILE"
+  fi
+ else
+  remove_gateway_dns || logger -t istoreenhance "gateway DNS cleanup failed"
+  rm -f "$GATEWAY_STATUS_FILE"
+ fi
+
 	if [ ! -f $cache/kspeeder.yml ]; then
 		parent_dir=$(dirname "$cache")
 		[ -d "$parent_dir" ] || mkdir "$parent_dir"
@@ -204,7 +214,7 @@ start_service() {
 
 	procd_open_instance
  procd_set_param env KS_USER_MIRROR_CONFIG="$cache/kspeeder.yml"
- [ "$gateway_mode" != 1 ] || procd_append_param env KSPEEDER_GATEWAY_KEY_FILE="$GATEWAY_KEY_FILE"
+ [ "$gateway_ready" != 1 ] || procd_append_param env KSPEEDER_GATEWAY_KEY_FILE="$GATEWAY_KEY_FILE"
 	procd_set_param limits nofile="65535 65535"
 	procd_set_param command /usr/sbin/iStoreEnhance
 	[ -n "$port" ] && procd_append_param command --localAddr ":$port" --adminAddr ":$adminport" --cachePath $cache
@@ -226,6 +236,7 @@ disabled_mirrors() {
 }
 
 service_stopped() {
+ rm -f "$GATEWAY_STATUS_FILE"
 	disabled_mirrors
 	remove_gateway_dns
 }

@@ -78,3 +78,6 @@ msgstr "开启网关模式并保存应用后生成密钥。客户端执行 ks-cl
 
 msgid "Enable gateway mode and save/apply to generate a key. Run ks-cli gateway use gateway --address ROUTER_IP:ADMIN_PORT (default 5003) and enter this key once. The HTTPS port is discovered automatically. Pairing succeeds only when the key and local DNS match this router IP. The key authorizes pairing only, not every LAN request."
 msgstr "开启网关模式并保存应用后生成密钥。客户端执行 ks-cli gateway use gateway --address 路由器IP:管理端口（默认 5003），输入相同密钥；HTTPS 业务端口自动读取。密钥验证及客户端本机 DNS 解析均匹配路由器 IP 后才配对成功。密钥仅用于配对，不对所有局域网请求进行鉴权。"
+
+msgid "Gateway initialization failed. Local acceleration remains available; check the gateway key and DNS settings."
+msgstr "网关初始化失败。本机加速仍可使用，请检查网关密钥和 DNS 设置。"

@@ -86,6 +86,7 @@ class GatewayOptionalStartupTests(unittest.TestCase):
                 root = Path(directory)
                 script = f"""
                     . '{INIT}'
+                    GATEWAY_STATUS_FILE='{root}/gateway.status'
                     config_load() {{ :; }}
                     config_foreach() {{ enabled=1; gateway_mode=1; port=5443; adminport=5003; cache='{root}'; }}
                     prepare_gateway_auth() {{ {'return 1' if failure == 'auth' else ':'}; }}
@@ -102,6 +103,7 @@ class GatewayOptionalStartupTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertTrue((root/'started').exists(), 'optional gateway stopped native service')
                 self.assertTrue((root/'dns-cleaned').exists())
+                self.assertEqual((root/'gateway.status').read_text(), 'failed\n')
                 self.assertNotIn('KSPEEDER_GATEWAY_KEY_FILE', (root/'procd').read_text())
 
     def test_shipped_manifest_does_not_publish_retired_relay(self):
