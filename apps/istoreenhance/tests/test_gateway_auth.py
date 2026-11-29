@@ -79,5 +79,36 @@ class GatewayControlPortGuidanceTests(unittest.TestCase):
         self.assertIn('HTTPS port is discovered', cbi)
         self.assertIn('local DNS', cbi)
 
+class GatewayOptionalStartupTests(unittest.TestCase):
+    def test_gateway_initialization_failure_keeps_native_service(self):
+        for failure in ['auth', 'dns']:
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                script = f"""
+                    . '{INIT}'
+                    config_load() {{ :; }}
+                    config_foreach() {{ enabled=1; gateway_mode=1; port=5443; adminport=5003; cache='{root}'; }}
+                    prepare_gateway_auth() {{ {'return 1' if failure == 'auth' else ':'}; }}
+                    apply_gateway_dns() {{ {'return 1' if failure == 'dns' else ':'}; }}
+                    remove_gateway_dns() {{ touch '{root}/dns-cleaned'; }}
+                    logger() {{ :; }}
+                    procd_open_instance() {{ touch '{root}/started'; }}
+                    procd_set_param() {{ echo "$*" >> '{root}/procd'; }}
+                    procd_append_param() {{ echo "$*" >> '{root}/procd'; }}
+                    procd_close_instance() {{ :; }}
+                    start_service
+                """
+                result = subprocess.run(['sh', '-c', script], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue((root/'started').exists(), 'optional gateway stopped native service')
+                self.assertTrue((root/'dns-cleaned').exists())
+                self.assertNotIn('KSPEEDER_GATEWAY_KEY_FILE', (root/'procd').read_text())
+
+    def test_shipped_manifest_does_not_publish_retired_relay(self):
+        manifest = (ROOT/'istoreenhance/files/gateway-domains.conf').read_text()
+        self.assertNotIn('registry-relay', manifest)
+        self.assertNotIn('ghcr-relay', manifest)
+
+
 if __name__ == '__main__':
     unittest.main()
