@@ -194,7 +194,7 @@ start_service() {
  if [ "$gateway_mode" = 1 ]; then
   if prepare_gateway_auth && apply_gateway_dns; then
    gateway_ready=1
-   printf 'enabled\n' > "$GATEWAY_STATUS_FILE"
+   rm -f "$GATEWAY_STATUS_FILE"
   else
    logger -t istoreenhance "gateway initialization failed; local service remains available"
    remove_gateway_dns || logger -t istoreenhance "gateway DNS cleanup failed"
