@@ -10,6 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 # OpenWrt 25.12 APK expansions. API floors intentionally do not pin a package
 # revision; release-coupled runtime floors use the CONFIG_USE_APK selector.
 EXPECTED = {
+    "apps/kai/kai/Makefile": (
+        "opencode (>=2.4.1-$(if $(CONFIG_USE_APK),r)5), kai-agent (>=0.0.30-$(if $(CONFIG_USE_APK),r)2)",
+        "opencode (>=2.4.1-5), kai-agent (>=0.0.30-2)",
+        "opencode (>=2.4.1-r5), kai-agent (>=0.0.30-r2)",
+    ),
+    "apps/hermes/luci-app-hermes/Makefile": (
+        "mise-runtime (>=0.1.1-$(if $(CONFIG_USE_APK),r)4)",
+        "mise-runtime (>=0.1.1-4)",
+        "mise-runtime (>=0.1.1-r4)",
+    ),
     "apps/agentflow/agentflow/Makefile": (
         "luci-lib-linkeaseauth (>=1.2.1-r5)",
         "luci-lib-linkeaseauth (>=1.2.1-r5)",
@@ -31,9 +41,9 @@ EXPECTED = {
         "luci-lib-linkeaseauth (>=1.2.1-r5)",
     ),
     "apps/changeguard/changeguard/Makefile": (
-        "linkspace (>=0.3.3-$(if $(CONFIG_USE_APK),r)2)",
-        "linkspace (>=0.3.3-2)",
-        "linkspace (>=0.3.3-r2)",
+        "linkspace (>=0.3.3-$(if $(CONFIG_USE_APK),r)4)",
+        "linkspace (>=0.3.3-4)",
+        "linkspace (>=0.3.3-r4)",
     ),
     "apps/claude-code/claude-code/Makefile": (
         "mise-runtime (>=0.1.1-$(if $(CONFIG_USE_APK),r)2), luci-lib-linkeaseauth (>=1.2.1-r5)",
@@ -76,14 +86,14 @@ EXPECTED = {
         "luci-lib-taskd (>=1.0.15)",
     ),
     "apps/kaiplus/kaiplus/Makefile": (
-        "changeguard (>=0.3.5-$(if $(CONFIG_USE_APK),r)3), luci-lib-linkeaseauth (>=1.2.1-r5)",
-        "changeguard (>=0.3.5-3), luci-lib-linkeaseauth (>=1.2.1-r5)",
-        "changeguard (>=0.3.5-r3), luci-lib-linkeaseauth (>=1.2.1-r5)",
+        "changeguard (>=0.3.6-$(if $(CONFIG_USE_APK),r)1), luci-lib-linkeaseauth (>=1.2.1-r5)",
+        "changeguard (>=0.3.6-1), luci-lib-linkeaseauth (>=1.2.1-r5)",
+        "changeguard (>=0.3.6-r1), luci-lib-linkeaseauth (>=1.2.1-r5)",
     ),
     "apps/kaiplus/luci-app-kaiplus/Makefile": (
-        "luci-lib-linkeaseauth (>=1.2.1-r5)",
-        "luci-lib-linkeaseauth (>=1.2.1-r5)",
-        "luci-lib-linkeaseauth (>=1.2.1-r5)",
+        "luci-lib-linkeaseauth (>=1.2.1-r5), mise-runtime (>=0.1.1-$(if $(CONFIG_USE_APK),r)2)",
+        "luci-lib-linkeaseauth (>=1.2.1-r5), mise-runtime (>=0.1.1-2)",
+        "luci-lib-linkeaseauth (>=1.2.1-r5), mise-runtime (>=0.1.1-r2)",
     ),
     "apps/kimi/kimi/Makefile": (
         "mise-runtime (>=0.1.1-$(if $(CONFIG_USE_APK),r)2), luci-lib-linkeaseauth (>=1.2.1-r5)",

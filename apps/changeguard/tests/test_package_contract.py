@@ -16,7 +16,7 @@ HELPER = H / "apps/changeguard/changeguard/files/usr/libexec/changeguard-package
 
 class Contract(unittest.TestCase):
     def test_runtime_recipes_use_tabs_and_immutable_release(self):
-        for name, version, release in [("changeguard", "0.3.5", "4"), ("linkspace", "0.3.3", "3")]:
+        for name, version, release in [("changeguard", "0.3.6", "1"), ("linkspace", "0.3.3", "4")]:
             recipe = (H / f"apps/{name}/{name}/Makefile").read_text()
             self.assertRegex(recipe, rf"(?m)^PKG_VERSION:={re.escape(version)}$")
             self.assertRegex(recipe, rf"(?m)^PKG_RELEASE:={release}$")
@@ -36,9 +36,9 @@ class Contract(unittest.TestCase):
         self.assertIn("meta: []", mapping)
         self.assertFalse((H / "apps/optimemachine").exists())
         self.assertIn("+changeguard", (H / "apps/kaiplus/kaiplus/Makefile").read_text())
-        self.assertIn("changeguard (>=0.3.5-$(if $(CONFIG_USE_APK),r)4)", (H / "apps/kaiplus/kaiplus/Makefile").read_text())
+        self.assertIn("changeguard (>=0.3.6-$(if $(CONFIG_USE_APK),r)1)", (H / "apps/kaiplus/kaiplus/Makefile").read_text())
         self.assertIn("+linkspace", (H / "apps/changeguard/changeguard/Makefile").read_text())
-        self.assertIn("linkspace (>=0.3.3-$(if $(CONFIG_USE_APK),r)3)", (H / "apps/changeguard/changeguard/Makefile").read_text())
+        self.assertIn("linkspace (>=0.3.3-$(if $(CONFIG_USE_APK),r)4)", (H / "apps/changeguard/changeguard/Makefile").read_text())
         self.assertFalse(list((H / "apps/changeguard/changeguard/files").rglob("*plugin.json")))
         for name in ["changeguard", "linkspace"]:
             self.assertNotIn("optimemachine", (H / f"apps/{name}/{name}/Makefile").read_text())
@@ -60,40 +60,22 @@ class Contract(unittest.TestCase):
             self.assertEqual(keep.read_text(), "unchanged")
             self.assertEqual(list(root.iterdir()), [keep])
 
-    def test_native_lifecycle_stops_old_work_and_starts_cleanly(self):
+    def test_lifecycle_still_restarts_after_initialization_and_migration_fail(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "config.json"
-            config.write_text('{\n  "schemaVersion": 1,\n  "http": {\n    "listen": "0.0.0.0:8080"\n  },\n  "stateDir": "/tmp/state"\n}\n')
             log = root / "calls"
             binary = root / "changeguard_bin"
-            binary.write_text('#!/bin/sh\nprintf "cli %s\\n" "$1" >> "$CG_TEST_LOG"\n[ "$1" != maintenance-check ]\n')
+            binary.write_text('#!/bin/sh\nprintf "cli %s\\n" "$1" >> "$CG_TEST_LOG"\nexit 71\n')
             binary.chmod(0o755)
             service = root / "service"
             service.write_text('#!/bin/sh\nprintf "service %s\\n" "$1" >> "$CG_TEST_LOG"\n')
             service.chmod(0o755)
-            ucode = root / "ucode"
-            ucode.write_text("#!/usr/bin/env python3\nimport json, sys\nvalue = json.load(sys.stdin)\nvalue.pop('http', None)\njson.dump(value, sys.stdout)\n")
-            ucode.chmod(0o755)
-            body = HELPER.read_text().replace("/usr/sbin/changeguard_bin", str(binary)).replace("/etc/init.d/changeguard", str(service)).replace("/etc/changeguard/config.json", str(config)).replace("/usr/bin/ucode", str(ucode))
+            body = HELPER.read_text().replace("/usr/sbin/changeguard_bin", str(binary)).replace("/etc/init.d/changeguard", str(service))
             env = {**os.environ, "IPKG_INSTROOT": "", "CG_TEST_LOG": str(log)}
-
-            subprocess.run(["sh", "-s", "preinst"], input=body, text=True, env=env, check=True)
-            subprocess.run(["sh", "-s", "postinst"], input=body, text=True, env=env, check=True)
-
-            self.assertEqual(log.read_text().splitlines(), [
-                "service stop",
-                "cli initialize",
-                "cli sync-backend",
-                "cli refresh-runtime",
-                "service enable",
-                "service restart",
-            ])
-            self.assertNotIn('"http"', config.read_text())
-            migrated = json.loads(config.read_text())
-            self.assertEqual(migrated, {"schemaVersion": 1, "stateDir": "/tmp/state"})
-            self.assertNotIn("maintenance-check", HELPER.read_text())
-            self.assertNotIn("/var/run/changeguard-package-", HELPER.read_text())
+            subprocess.run(["sh", "-s", "postinst"], input=body, text=True, env=env, check=True, capture_output=True)
+            self.assertEqual(log.read_text().splitlines(), ["cli initialize", "cli migrate-control", "service enable", "service restart"])
+            self.assertNotIn("sync-backend", HELPER.read_text())
+            self.assertNotIn("refresh-runtime", HELPER.read_text())
 
     def test_package_preinstall_does_not_delegate_to_the_old_helper(self):
         recipe = (H / "apps/changeguard/changeguard/Makefile").read_text()
@@ -101,14 +83,33 @@ class Contract(unittest.TestCase):
         self.assertNotIn("changeguard-package", preinstall)
         self.assertIn("ubus call service delete", preinstall)
         self.assertIn("killall changeguard_bin", preinstall)
+        self.assertIn("pidof changeguard_bin", preinstall)
+        self.assertIn("sleep 1", preinstall)
+
+    def test_cli_uses_installed_runtime_even_with_unavailable_recovery_locator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            binary=root/"installed"
+            binary.write_text('#!/bin/sh\nprintf "installed %s\\n" "$1"\n')
+            binary.chmod(0o755)
+            config=root/"config.json"
+            config.write_text('{"recoveryConfig":"/unavailable/config.json"}')
+            body=HELPER.read_text().replace("/usr/sbin/changeguard_bin",str(binary)).replace("/etc/changeguard/config.json",str(config))
+            result=subprocess.run(["sh","-s","run","version"],input=body,text=True,capture_output=True,env={**os.environ,"IPKG_INSTROOT":""})
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertEqual(result.stdout,"installed version\n")
 
     def test_service_stop_is_never_blocked_by_protection_state(self):
         init = (H / "apps/changeguard/changeguard/files/etc/init.d/changeguard").read_text()
         self.assertNotIn('case "$action"', init)
         self.assertNotIn("maintenance-check", init)
+        self.assertNotIn("runtime-path", init)
+        self.assertNotIn("initialize", init)
+        self.assertNotIn("boot-recover", init)
+        self.assertNotIn("changeguard-package", init)
 
     def test_changeguard_and_linkspace_hooks_never_fail_package_transactions(self):
-        for name in ["changeguard", "linkspace"]:
+        for name in ["changeguard"]:
             recipe = (H / f"apps/{name}/{name}/Makefile").read_text()
             phases = ["postinst", "prerm"] if name == "changeguard" else ["preinst", "postinst", "prerm"]
             for phase in phases:
@@ -129,6 +130,53 @@ class Contract(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertIn("simulated helper failure", result.stderr)
 
+    def test_linkspace_and_kai_startup_have_no_guard_lifecycle_dependency(self):
+        recipe=(H/"apps/linkspace/linkspace/Makefile").read_text()
+        self.assertNotIn("changeguard-package",recipe)
+        for phase in ["preinst","postinst","prerm"]:
+            self.assertNotIn(f"define Package/linkspace/{phase}",recipe)
+        init=(H/"apps/kaiplus/kaiplus/files/kaiplus.init").read_text()
+        self.assertNotIn("/etc/init.d/changeguard",init)
+        self.assertNotIn("pidof changeguard_bin",init)
+
+    def test_kaiplus_starts_when_both_protection_commands_fail(self):
+        init = H / "apps/kaiplus/kaiplus/files/kaiplus.init"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = r'''
+set -eu
+. "$INIT_SCRIPT"
+config_load() { :; }
+config_foreach() { get_config kaiplus; }
+config_get_bool() { enabled=1; }
+config_get() {
+    case "$1" in
+        data_dir) data_dir="$TEST_HOME" ;;
+        backup_dir) backup_dir="$TEST_HOME/backup" ;;
+        socket_path) socket_path="$TEST_HOME/kaiplus.sock" ;;
+    esac
+}
+logger() { :; }
+changeguard() { echo unexpected-changeguard-call >&2; return 1; }
+linkspace() { echo unexpected-linkspace-call >&2; return 1; }
+pidof() { return 1; }
+procd_open_instance() { :; }
+procd_set_param() { printf '%s\n' "$*" >> "$PROCD_LOG"; }
+procd_append_param() { :; }
+procd_close_instance() { echo closed >> "$PROCD_LOG"; }
+start_service
+'''
+            result = subprocess.run(["sh"], input=script, text=True, capture_output=True,
+                                    env={**os.environ, "INIT_SCRIPT": str(init),
+                                         "TEST_HOME": str(root / "home"), "PROCD_LOG": str(root / "procd.log")})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            log = (root / "procd.log").read_text()
+            self.assertIn("command /usr/sbin/kaiplus_bin kaiplus-web\n", log)
+            self.assertIn("closed\n", log)
+            self.assertTrue((root / "home/state").is_dir())
+            self.assertNotIn("linkspace", init.read_text())
+
     def test_runtime_only_postinst_work_is_best_effort(self):
         for name in ["agentflow", "kaiplus"]:
             recipe = (H / f"apps/{name}/{name}/Makefile").read_text()
@@ -138,7 +186,7 @@ class Contract(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("CG_VERIFY_PUBLIC_RELEASE"), "explicit public release verification required")
     def test_public_assets_match_hashes_and_layout(self):
-        for name, version, executable in [("changeguard", "0.3.5", "changeguard_bin"), ("linkspace", "0.3.3", "linkspace")]:
+        for name, version, executable in [("changeguard", "0.3.6", "changeguard_bin"), ("linkspace", "0.3.3", "linkspace")]:
             hashes = (H / f"apps/{name}/{name}/release.mk").read_text()
             for arch in ["x86_64", "aarch64"]:
                 expected = re.search(rf"^{name.upper()}_HASH_{arch}:=([0-9a-f]{{64}})$", hashes, re.M).group(1)
