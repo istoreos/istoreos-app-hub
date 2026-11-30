@@ -17,15 +17,15 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
     def test_runtime_package_tracks_kspeeder_release_asset(self):
         makefile = self.read("istoreenhance/Makefile")
 
-        self.assertIn("PKG_SOURCE_DATE:=0.9.1", makefile)
-        self.assertIn("PKG_RELEASE:=4", makefile)
+        self.assertIn("PKG_SOURCE_DATE:=0.9.2", makefile)
+        self.assertIn("PKG_RELEASE:=1", makefile)
         self.assertIn("PKG_SOURCE:=iStoreEnhance-binary-$(PKG_SOURCE_DATE).tar.gz", makefile)
         self.assertIn(
             "PKG_SOURCE_URL:=https://github.com/kspeeder/docker_kspeeder/releases/download/v$(PKG_SOURCE_DATE)/",
             makefile,
         )
         self.assertIn(
-            "PKG_HASH:=d117d3529ce4ae170f7ba284ce89112535337c97ce86997275b93dcf373b0ce9",
+            "PKG_HASH:=945ab046c1e73e954bc208fb64217c7f82244967c14284844ff1fa8a7d9f1ef8",
             makefile,
         )
         self.assertIn("PKG_BUILD_DIR:=$(BUILD_DIR)/iStoreEnhance-binary-$(PKG_SOURCE_DATE)", makefile)
@@ -33,8 +33,8 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
     def test_meta_package_shows_runtime_version(self):
         makefile = self.read("app-meta-istoreenhance/Makefile")
 
-        self.assertIn("PKG_VERSION:=0.9.1", makefile)
-        self.assertIn("PKG_RELEASE:=15", makefile)
+        self.assertIn("PKG_VERSION:=0.9.2", makefile)
+        self.assertIn("PKG_RELEASE:=16", makefile)
         self.assertIn("META_ARCH:=x86_64 aarch64 arm", makefile)
         self.assertIn(
             "META_DESCRIPTION:=KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。",
@@ -218,7 +218,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
 
         self.assertIn("+luci-lib-linkeaseauth", makefile)
         self.assertIn("+linkease-app-entry", makefile)
-        self.assertIn("PKG_VERSION:=0.9.1-r5", makefile)
+        self.assertIn("PKG_VERSION:=0.9.2-r1", makefile)
         self.assertRegex(makefile, r"(?m)^PKG_RELEASE:=$")
         self.assertIn('http = require "luci.http"', controller)
         self.assertIn('resolver = require("luci.model.linkease.apps_openwrt").new()', controller)
@@ -248,7 +248,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
         makefile = self.read("ks-cli/Makefile")
 
         self.assertIn("PKG_NAME:=ks-cli", makefile)
-        self.assertIn("PKG_VERSION:=0.9.1", makefile)
+        self.assertIn("PKG_VERSION:=0.9.2", makefile)
         self.assertIn("PKG_RELEASE:=1", makefile)
         self.assertIn("PKG_SOURCE:=ks-cli-binary-$(PKG_VERSION).tar.gz", makefile)
         self.assertIn(
@@ -256,7 +256,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
             makefile,
         )
         self.assertIn(
-            "PKG_HASH:=1ec1474d59767d2d5feb48c39217b8409fa16831bd87c7c777d5359c2ceb05d6",
+            "PKG_HASH:=cadee7d8b2b6b95ca58156163adc6fc11de8606a5d5355e67b59649ce3209614",
             makefile,
         )
         self.assertIn("DEPENDS:=@(arm||x86_64||aarch64)", makefile)
@@ -267,7 +267,7 @@ class IStoreEnhancePackageContractTest(unittest.TestCase):
             sdk = Path(directory)
             (sdk / "rules.mk").touch()
             (sdk / "package.mk").touch()
-            build = sdk / "build/ks-cli-binary-0.9.1"
+            build = sdk / "build/ks-cli-binary-0.9.2"
             build.mkdir(parents=True)
             for arch in ("x86_64", "aarch64", "arm"):
                 (build / f"ks-cli.{arch}").write_bytes(f"binary for {arch}".encode())
