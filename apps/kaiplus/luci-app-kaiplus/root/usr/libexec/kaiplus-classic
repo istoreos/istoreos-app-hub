@@ -99,7 +99,7 @@ version_is_less() {
 	if using_apk; then
 		[ "$(apk version -t "$current" "$required" 2>/dev/null || true)" = '<' ]
 	else
-		opkg compare-versions "$current" '<' "$required"
+		opkg compare-versions "$current" '<<' "$required"
 	fi
 }
 
@@ -169,6 +169,24 @@ refresh_and_validate_feed() {
 	validate_feed
 }
 
+require_mise_runtime() {
+	local runtime_root runtime_status runtime_online runtime_error
+	runtime_root="$(uci -q get mise.main.storage_root 2>/dev/null || true)"
+	[ -n "$runtime_root" ] ||
+		fail "Configure persistent runtime storage in Runtime Environments before installing CLASSIC KAI; no packages were installed."
+	[ -x /usr/sbin/mise-runtime ] ||
+		fail "Runtime Environments support is unavailable; install or repair luci-app-mise before installing CLASSIC KAI."
+	runtime_status="$(printf '%s\n' '{"op":"read"}' |
+		MISE_RUNTIME_ROOT="$runtime_root" /usr/sbin/mise-runtime request 2>&1)" ||
+		fail "Cannot validate the configured mise runtime: ${runtime_status}"
+	runtime_online="$(printf '%s\n' "$runtime_status" | jsonfilter -e '@.value.online' 2>/dev/null || true)"
+	if [ "$runtime_online" != true ]; then
+		runtime_error="$(printf '%s\n' "$runtime_status" | jsonfilter -e '@.value.storage_error' 2>/dev/null || true)"
+		[ -n "$runtime_error" ] || runtime_error="the persistent runtime storage is not ready"
+		fail "The configured mise runtime is unavailable: ${runtime_error}. Open Runtime Environments and save a valid persistent storage directory; no packages were installed."
+	fi
+}
+
 install_latest_packages() {
 	local installed required
 	echo "[KaiPlus] Installing the latest compatible CLASSIC KAI packages..."
@@ -215,6 +233,7 @@ case "${1:-}" in
 		;;
 	install)
 		echo "[KaiPlus] Installing classic KAI..."
+		require_mise_runtime
 		refresh_and_validate_feed
 		install_latest_packages
 		if ! /usr/libexec/opencode-runtime installed >/dev/null 2>&1; then
@@ -231,6 +250,7 @@ case "${1:-}" in
 			echo "[KaiPlus] CLASSIC KAI ${installed} already meets internal version ${required}; no update is needed."
 			exit 0
 		fi
+		require_mise_runtime
 		was_running=0
 		if pidof kai_bin >/dev/null 2>&1; then
 			was_running=1

@@ -82,6 +82,7 @@ XHR.poll(5, '<%=url("admin/services/kaiplus/classic_status")%>', null, function(
 	var updateHint = document.getElementById('classic-kai-update-hint');
 	var miseHint = document.getElementById('classic-kai-mise-hint');
 	var opencodeHint = document.getElementById('classic-kai-opencode-hint');
+	var runtimeError = document.getElementById('classic-kai-runtime-error');
 	var skillsHint = document.getElementById('classic-kai-skills-hint');
 	var openButton = document.getElementById('classic-kai-open');
 	status.textContent = !st.mise_configured
@@ -89,7 +90,8 @@ XHR.poll(5, '<%=url("admin/services/kaiplus/classic_status")%>', null, function(
 		: !st.installed
 		? '<%:CLASSIC KAI is not installed. Install it to configure and start the service.%>'
 		: !st.opencode_installed ? '<%:The official OpenCode release is not installed. Complete OpenCode setup before starting CLASSIC KAI.%>'
-		: !st.runtime_ready ? '<%:The shared mise runtime is not ready. Check the runtime environment before starting CLASSIC KAI.%>'
+		: !st.runtime_ready ? '<%:The shared mise runtime is not ready. Check the runtime environment before starting CLASSIC KAI.%>' +
+			(st.runtime_error ? ' ' + st.runtime_error : '')
 		: !st.skills_ready ? '<%:The managed iStoreOS skills are not ready. Reinstall or repair CLASSIC KAI from iStore.%>'
 		: st.running ? '<%:The CLASSIC KAI service is running.%>' : '<%:The CLASSIC KAI service is not running.%>';
 	status.style.color = st.ready && st.running ? 'green' : '';
@@ -103,6 +105,8 @@ XHR.poll(5, '<%=url("admin/services/kaiplus/classic_status")%>', null, function(
 	}
 	miseHint.style.display = st.mise_configured ? 'none' : '';
 	opencodeHint.style.display = st.mise_configured && (!st.opencode_installed || !st.runtime_ready) ? '' : 'none';
+	runtimeError.textContent = st.runtime_error || '';
+	runtimeError.style.display = st.mise_configured && !st.runtime_ready && st.runtime_error ? '' : 'none';
 	skillsHint.style.display = st.installed && st.runtime_ready && !st.skills_ready ? '' : 'none';
 	if (st.skills_error) skillsHint.textContent = '<%:Managed skills need attention:%>' + ' ' + st.skills_error;
 	var port = Number(st.port);
@@ -118,7 +122,7 @@ XHR.poll(5, '<%=url("admin/services/kaiplus/classic_status")%>', null, function(
 	<p id="classic-kai-status"><em><%:Collecting data...%></em></p>
 	<p id="classic-kai-update-hint" style="display:none"><%:A CLASSIC KAI compatibility update is available.%></p>
 	<p id="classic-kai-mise-hint" style="display:none"><strong><%:mise runtime setup is required.%></strong> <%:Choose a persistent storage directory and save it first.%> <a href="<%=url('admin/services/mise')%>"><%:Open runtime environment settings%></a></p>
-	<p id="classic-kai-opencode-hint" style="display:none"><%:The runtime storage is configured, but OpenCode still needs attention.%> <a href="<%=url('admin/services/opencode')%>"><%:Open official OpenCode setup%></a></p>
+	<p id="classic-kai-opencode-hint" style="display:none"><%:The runtime storage is configured, but OpenCode still needs attention.%> <a href="<%=url('admin/services/opencode')%>"><%:Open official OpenCode setup%></a><br/><span id="classic-kai-runtime-error" style="display:none"></span></p>
 	<p id="classic-kai-skills-hint" style="display:none"><%:The managed iStoreOS skills need repair. Reinstall CLASSIC KAI from iStore to restore them.%></p>
 	<div class="classic-kai-actions">
 		<input id="classic-kai-install" class="btn cbi-button cbi-button-apply" type="button" value="<%:Install CLASSIC KAI%>" onclick="installClassicKai()" style="display:none"/>

@@ -31,6 +31,9 @@ class ClassicKaiEntryContractTest(unittest.TestCase):
         deps = re.search(r"^LUCI_DEPENDS:=(.*)$", makefile, re.M).group(1).split()
         self.assertIn("+kaiplus", deps)
         self.assertIn("+luci-lib-taskd", deps)
+        self.assertIn("+luci-app-mise", deps)
+        self.assertIn("+jsonfilter", deps)
+        self.assertIn("mise-runtime (>=0.1.1-$(if $(CONFIG_USE_APK),r)2)", makefile)
         for package in ("kai", "kai-runtime-tools", "opencode", "kai-agent", "luci-app-kai"):
             self.assertNotIn("+" + package, deps)
 
@@ -82,7 +85,8 @@ case "${0##*/}" in
   pidof) [ "$TEST_RUNNING" = 1 ]; exit $?;;
   opkg)
     [ "$1" = compare-versions ] || exit 2
-    case "$3" in '<') op=lt;; '>=') op=ge;; *) exit 2;; esac
+    # OPKG treats '<' as the legacy non-strict relation; '<<' is strict.
+    case "$3" in '<') op=le;; '<<') op=lt;; '>=') op=ge;; *) exit 2;; esac
     dpkg --compare-versions "$2" "$op" "$4"; exit $?;;
   apk)
     if [ "$1" = query ]; then
@@ -102,6 +106,7 @@ case "${0##*/}" in
     exit 2;;
   uci)
     case "$*" in
+      "-q get mise.main.storage_root") [ -n "$TEST_MISE_ROOT" ] && printf '%s\\n' "$TEST_MISE_ROOT"; exit ${TEST_MISE_ROOT:+0};;
       "-q get kai.@kai[0].data_dir") [ -n "$TEST_DATA_DIR" ] && printf '%s\\n' "$TEST_DATA_DIR"; exit ${TEST_DATA_DIR:+0};;
       "-q get quickstart.@main[0].conf_dir") printf '%s\\n' '/mnt/test/Configs'; exit 0;;
       "-q get kai.@kai[0].enabled") printf '%s\\n' "$TEST_ENABLED"; exit 0;;
@@ -112,6 +117,23 @@ case "${0##*/}" in
     printf '%s %s\\n' "${0##*/}" "$*" >> "$TEST_LOG"
     if [ "$TEST_FAIL" = "${0##*/}:$1" ]; then exit 1; fi
     if [ "$1" = status ] && [ "$TEST_SKILLS_READY" != 1 ]; then exit 1; fi
+    exit 0;;
+  mise-runtime)
+    printf '%s %s\\n' "${0##*/}" "$*" >> "$TEST_LOG"
+    [ "$1" = request ] || exit 2
+    if [ "$TEST_MISE_READY" = 1 ]; then
+      printf '%s\\n' '{"schema_version":1,"ok":true,"value":{"online":true}}'
+    else
+      printf '{"schema_version":1,"ok":true,"value":{"online":false,"storage_error":"%s"}}\\n' "$TEST_RUNTIME_ERROR"
+    fi
+    exit 0;;
+  jsonfilter)
+    cat >/dev/null
+    case "$*" in
+      "-e @.value.online") [ "$TEST_MISE_READY" = 1 ] && printf '%s\\n' true || printf '%s\\n' false;;
+      "-e @.value.storage_error") [ "$TEST_MISE_READY" = 1 ] || printf '%s\\n' "$TEST_RUNTIME_ERROR";;
+      *) exit 2;;
+    esac
     exit 0;;
   is-opkg)
     printf '%s %s\\n' "${0##*/}" "$*" >> "$TEST_LOG"
@@ -135,8 +157,8 @@ printf '%s %s\\n' "${0##*/}" "$*" >> "$TEST_LOG"
 if [ "$TEST_FAIL" = "${0##*/}:$1" ]; then exit 1; fi
 if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" != 1 ]; then exit 1; fi
 '''
-            for name in ("apk", "is-opkg", "kai", "kai-skills-classic",
-                         "opencode-runtime", "opkg", "pidof", "uci"):
+            for name in ("apk", "is-opkg", "jsonfilter", "kai", "kai-skills-classic",
+                         "mise-runtime", "opencode-runtime", "opkg", "pidof", "uci"):
                 path = root / name
                 path.write_text(stub)
                 path.chmod(0o755)
@@ -154,6 +176,7 @@ if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" !
             script = script.replace("/etc/init.d/kai", shlex.quote(str(root / "kai")))
             script = script.replace("/usr/libexec/opencode-runtime", shlex.quote(str(root / "opencode-runtime")))
             script = script.replace("/usr/libexec/kai-skills-classic", shlex.quote(str(root / "kai-skills-classic")))
+            script = script.replace("/usr/sbin/mise-runtime", shlex.quote(str(root / "mise-runtime")))
             path = root / "helper.sh"
             path.write_text(script)
 
@@ -161,7 +184,9 @@ if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" !
                     opencode_feed=None,
                     running="1", enabled="1", fail="", missing="",
                     runtime_ready="1", skills_ready="1",
-                    data_dir="/mnt/test/Configs/KAI"):
+                    data_dir="/mnt/test/Configs/KAI",
+                    mise_root="/mnt/test/Runtime", mise_ready="1",
+                    runtime_error="Persistent runtime storage is unavailable"):
                 log = root / "commands.log"
                 log.write_text("")
                 shutil.rmtree(info_dir, ignore_errors=True)
@@ -184,7 +209,10 @@ if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" !
                        "TEST_FEED_OTHER": "1.0.0-1",
                        "TEST_RUNTIME_READY": runtime_ready,
                        "TEST_SKILLS_READY": skills_ready,
-                       "TEST_DATA_DIR": data_dir}
+                       "TEST_DATA_DIR": data_dir,
+                       "TEST_MISE_ROOT": mise_root,
+                       "TEST_MISE_READY": mise_ready,
+                       "TEST_RUNTIME_ERROR": runtime_error}
                 result = subprocess.run(["sh", str(path), action], env=env,
                                         text=True, capture_output=True, timeout=10)
                 return result, log.read_text().splitlines()
@@ -219,6 +247,17 @@ if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" !
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("is-opkg install " + packages, commands)
 
+            for backend, installed in (("opkg", "0.0.28-10"), ("apk", "0.0.28-r10")):
+                result, commands = run("update", backend=backend, installed=installed, mise_root="")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Configure persistent runtime storage", result.stderr)
+                self.assertFalse(any(command.startswith("is-opkg ") for command in commands))
+                result, commands = run("update", backend=backend, installed=installed,
+                                       mise_ready="0", runtime_error="Mounted disk identity changed")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Mounted disk identity changed", result.stderr)
+                self.assertFalse(any(command.startswith("is-opkg ") for command in commands))
+
             result, commands = run("update", feed="0.0.28-10")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("older than required", result.stderr)
@@ -243,6 +282,11 @@ if [ "${0##*/}:$1" = "opencode-runtime:installed" ] && [ "$TEST_RUNTIME_READY" !
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("is-opkg install " + packages, commands)
             self.assertEqual(commands[-4:], ["opencode-runtime installed", "uci set kai.@kai[0].data_dir=/mnt/test/Configs/KAI", "uci commit kai", "kai-skills-classic install"])
+
+            result, commands = run("install", installed="", mise_root="")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Configure persistent runtime storage", result.stderr)
+            self.assertFalse(any(command.startswith("is-opkg ") for command in commands))
 
             result, commands = run("update", fail="is-opkg:install")
             self.assertNotEqual(result.returncode, 0)

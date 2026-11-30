@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 function page(installed, hostname = '192.168.30.7') {
-    const elements = Object.fromEntries(['classic-kai-status', 'classic-kai-install', 'classic-kai-update', 'classic-kai-update-hint', 'classic-kai-mise-hint', 'classic-kai-opencode-hint', 'classic-kai-skills-hint', 'classic-kai-open']
+    const elements = Object.fromEntries(['classic-kai-status', 'classic-kai-install', 'classic-kai-update', 'classic-kai-update-hint', 'classic-kai-mise-hint', 'classic-kai-opencode-hint', 'classic-kai-runtime-error', 'classic-kai-skills-hint', 'classic-kai-open']
         .map(id => [id, { style: {}, disabled: false }]));
     const state = { elements, alerts: [], logs: [], reloads: 0 };
     function XHR() {}
@@ -71,9 +71,11 @@ state.poll(null, { installed: true, mise_configured: true, opencode_installed: f
 assert.match(state.elements['classic-kai-status'].textContent, /OpenCode/);
 assert.equal(state.elements['classic-kai-mise-hint'].style.display, 'none');
 assert.equal(state.elements['classic-kai-opencode-hint'].style.display, '');
-state.poll(null, { installed: true, mise_configured: true, opencode_installed: true, runtime_ready: false, skills_ready: false, ready: false, running: false });
+state.poll(null, { installed: true, mise_configured: true, opencode_installed: true, runtime_ready: false, runtime_error: 'Mounted disk identity changed', skills_ready: false, ready: false, running: false });
 assert.match(state.elements['classic-kai-status'].textContent, /mise runtime/i);
+assert.match(state.elements['classic-kai-status'].textContent, /Mounted disk identity changed/);
 assert.equal(state.elements['classic-kai-opencode-hint'].style.display, '');
+assert.equal(state.elements['classic-kai-runtime-error'].textContent, 'Mounted disk identity changed');
 state.poll(null, { installed: true, mise_configured: true, opencode_installed: true, runtime_ready: true, skills_ready: false, skills_error: 'managed skills missing', ready: false, running: false });
 assert.match(state.elements['classic-kai-status'].textContent, /skills/i);
 assert.equal(state.elements['classic-kai-skills-hint'].style.display, '');

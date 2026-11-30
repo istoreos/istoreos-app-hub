@@ -58,8 +58,8 @@ After installation, the classic tab reloads to show Enable, Data directory,
 and Access port. Save & Apply restarts `/etc/init.d/kai` when enabled and
 stops it when disabled. It does not restart KaiPlus or LinkEase. The classic service retains its configured TCP port; use distinct
 data directories to run both products together. Opening CLASSIC KAI
-uses the shared `linkease_apps/open?id=kai` entry resolver, including the
-configured authentication and access URL behavior.
+uses the authenticated `linkease_auth/auth` bridge and the configured
+Classic TCP port; it does not require a desktop registration.
 
 `luci-app-kaiplus` records its minimum compatible Classic package version in
 `/usr/share/kaiplus/classic-version`. The installed classic tab shows
@@ -97,17 +97,25 @@ success. Installation and updating share the same task ID to prevent overlap.
 
 ## Package versions and checks
 
-The pending package set uses `kaiplus 1.0.25-r4`,
-`luci-app-kaiplus 1.0.11-r7`, and `app-meta-kaiplus 1.0.25-r16`. The runtime
-recipe consumes `kaiplus-binary-1.0.25.tar.gz` from the
-`kaiplus-runtime-v1.0.25` GitHub release, built from Reasonix commit
-`f6913b1fb322b8b6f8e3d9795580510cb703e30d`. Its SHA-256 is
-`13d31810ca6dd861515a683a1c7710868cba2895c515295eb064753eada1c628`.
-If the candidate is rebuilt, refresh `KAIPLUS_HASH` from the new tarball.
+The pending package set uses `kaiplus 1.0.26-r1`,
+`luci-app-kaiplus 1.0.11-r8`, and `app-meta-kaiplus 1.0.26-r1`. The runtime
+recipe consumes `kaiplus-binary-1.0.26.tar.gz` from the
+`kaiplus-runtime-v1.0.26` GitHub release, built from Reasonix commit
+`34121ebef9254a718a826cfc23e92105b6838c81`. Its SHA-256 is
+`c6fdb7a923c70ea8eb4a311ee24d3f9021564253935ee5b1f33845d8d12c2e52`.
+Published tarballs are immutable; future runtime changes require a new version
+and its own `KAIPLUS_HASH`.
 OpenWrt IPK/APK compilation and feed publication remain separate steps. Device
 protection uses `changeguard 0.3.5-r4` and `linkspace 0.3.3-r3` from their
 matching runtime releases.
 Existing `syncapps.yaml` mappings cover all changed packages.
+
+KaiPlus 1.0.26 defaults new sessions to no change protection. Users explicitly
+select protection at session creation; unprotected sessions and skills continue
+without requiring it. The embedded complete skills snapshot is 1.2.12.
+Storage switching during active protection also requires the matching
+ChangeGuard storage-generation fix (`linkease/changeguard@483f064`) in the
+package build; the baseline 0.3.5-r4 dependency alone does not provide that fix.
 
 The runtime owns `kaiplus-plugin.json` and the canonical and compatibility
 registration links, following the FastNet registration layout. KaiPlus keeps
