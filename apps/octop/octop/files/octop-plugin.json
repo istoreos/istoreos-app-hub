@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "octop",
+  "name": "Octop",
+  "icon": "logo.png",
+  "staticRoot": "/usr/share/octop/www",
+  "desktop": {
+    "mode": "iframe",
+    "target": {
+      "scheme": "http",
+      "hostMode": "request-host",
+      "port": {"default": 18088, "keys": {"uci": "octop.main.runtime_port"}},
+      "path": "/"
+    },
+    "access": {"scope": "lan"}
+  },
+  "standalone": {
+    "basePath": "/apps/octop/",
+    "externalOpen": {"enabled": true, "label": "Open Octop"}
+  },
+  "auth": {"mode": "passthrough"},
+  "window": {"width": 1280, "height": 820, "singleton": true},
+  "capabilities": ["ai-workbench"],
+  "categories": ["ai", "productivity"],
+  "config": {
+    "providerOrder": ["uci"],
+    "providers": {"uci": {"type": "uci"}}
+  }
+}

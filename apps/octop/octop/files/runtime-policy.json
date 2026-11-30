@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "version": "1.0.3b8",
+  "source_revision": "3935f8438b3d9c0e7eb5c690516e52e3d97cd1fe",
+  "images": {
+    "lite": {
+      "x86_64": {
+        "reference": "ghcr.io/tencentcloud/octop:1.0.3b8@sha256:0bd6edbfb6278dc7d44a99574bcbc8019149256bf50d6732004dbcd12dd5e9d7",
+        "config_digest": "sha256:f1beca2f377fab852042a8a9e78c26662660f0da22a7c35a324072eb16ac1330",
+        "mirror_reference": "ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8-amd64"
+      },
+      "aarch64": {
+        "reference": "ghcr.io/tencentcloud/octop:1.0.3b8@sha256:fca25fdcc474d4871d0d461901a168a72a9987daf29fc09e1ae47b86f26bd9e9",
+        "config_digest": "sha256:0e6fcea8d946277b22c81bcbf68a1dac16e55db713b84877f2262d1365b19626",
+        "mirror_reference": "ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8-arm64"
+      }
+    },
+    "full": {
+      "x86_64": {
+        "reference": "ghcr.io/tencentcloud/octop:1.0.3b8-full@sha256:c1630240aedcfe005847ad26451648f2383cb5f9fe40ba23ce7d5eb12c43847c",
+        "config_digest": "sha256:49bd8f5fd097db7d2ecf661c383f2eb7f837423e0fe98d3f1ace62b612600ad8",
+        "mirror_reference": "ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8-full-amd64"
+      },
+      "aarch64": {
+        "reference": "ghcr.io/tencentcloud/octop:1.0.3b8-full@sha256:b4a79910b7c68180f06152f9222888c597c131649cc6988e3b9275a47314d6cc",
+        "config_digest": "sha256:10eb2793e9bdf40e9b58bdaed5c3012caa148a180e2c5750edaae69ac69b77ac",
+        "mirror_reference": "ghcr.nju.edu.cn/tencentcloud/octop:1.0.3b8-full-arm64"
+      }
+    }
+  },
+  "runtime": {
+    "uid": 1000,
+    "gid": 1000,
+    "read_only": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "no_new_privileges": true,
+    "pids_limit": 512,
+    "memory_bytes": 1073741824,
+    "shm_bytes": 1073741824,
+    "nofile": 65535,
+    "container_port": 8088,
+    "startup_timeout_seconds": 240,
+    "data_target": "/data/.octop",
+    "workspace_target": "/workspace",
+    "full_desktop_home_target": "/root",
+    "full_desktop_home_source": "desktop-home below the selected data directory; UID/GID 1000",
+    "full_desktop_panel_target": "/opt/octop-desktop/panel",
+    "full_identity": "Read-only passwd/group derived from this verified image plus UID/GID 1000; root-owned manager files",
+    "logging": {
+      "driver": "json-file",
+      "max_size": "10m",
+      "max_file": 3
+    }
+  },
+  "preflight": {
+    "lite": {
+      "uncached_image_free_bytes": 4294967296,
+      "available_memory_bytes": 536870912
+    },
+    "full": {
+      "uncached_image_free_bytes": 8589934592,
+      "available_memory_bytes": 1073741824
+    }
+  }
+}

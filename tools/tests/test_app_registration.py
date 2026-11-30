@@ -26,6 +26,7 @@ CASES = [
     ('opencode/opencode', 'opencode', '37-opencode.json'),
     ('kimi/kimi', 'kimi', '38-kimi.json'),
     ('dsh/dsh', 'dsh', '39-dsh.json'),
+    ('octop/octop', 'octop', '40-octop.json'),
     ('istoreenhance/istoreenhance', 'kspeeder', '20-kspeeder.json'),
     ('fastnet/fastnet', 'fastnet', '17-fastnet.json'),
     ('ddnsto/luci-app-ddnsto', 'ddnsto', '16-ddnsto.json'),
@@ -119,7 +120,7 @@ class ApplicationRegistrationTest(unittest.TestCase):
             ids.add(app)
             self.assertTrue(manifest.get('icon'), f'{app}: app must declare its own icon')
             icon = package.stage / manifest['staticRoot'].lstrip('/') / manifest['icon']
-            if app in ('kaiplus', 'fastnet'):
+            if app in ('kaiplus', 'fastnet', 'octop'):
                 self.assertTrue(icon.is_symlink(), str(icon))
                 target = Path('/www/luci-static/resources/app-icons') / (app + '.png')
                 self.assertEqual(icon.readlink(), target)
@@ -137,7 +138,7 @@ class ApplicationRegistrationTest(unittest.TestCase):
             self.assertEqual(len([p for p in package.stage.rglob("*-plugin.json") if not p.is_symlink()]), 1 if app != "openwrt-luci" else 0)
 
     def test_metadata_icon_upgrade_changes_desktop_asset_without_runtime_reinstall(self):
-        for relative, app, _ in [case for case in CASES if case[1] in ('kaiplus', 'fastnet')]:
+        for relative, app, _ in [case for case in CASES if case[1] in ('kaiplus', 'fastnet', 'octop')]:
             with self.subTest(app=app), tempfile.TemporaryDirectory() as directory:
                 package = PackageStage(relative, Path(directory))
                 manifest = json.loads((package.stage / ('usr/share/' + app + '/' + app + '-plugin.json')).read_text())

@@ -52,6 +52,7 @@ Format: `id — title — description`
 - navidrome — Navidrome音乐 — Navidrome是开源音乐服务器，自建云端音乐播放器。
 - netdata — NetData系统监控 — 一眼掌握机器运行状态/系统效能关键指标
 - nextcloud — nextcloud — 数据的安全之家。根据您的设置，从任何设备访问和共享您的文件、日历、联系人、邮件等
+- octop — Octop — Octop 自托管多用户 AI 助手平台，支持会话、Agent、渠道和定时任务，提供精简与完整容器配置。
 - oneapi — OneAPI — OneAPI 是LLM API 管理 & 分发系统，支持 OpenAI、Azure、Anthropic Claude、Google Gemini、DeepSeek。
 - openclawmgr — OpenClaw Launcher — 在 OpenWrt 上原生安装、启动并管理官方 OpenClaw。
 - opencode — OpenCode — 在 iStoreOS 上安装并通过浏览器终端运行 OpenCode 编码代理。

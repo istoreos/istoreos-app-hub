@@ -6,13 +6,13 @@
     "description_en": "AgentFlow provides a Web UI for project, coding-agent and engineering workflow orchestration.",
     "tags": [
       "ai",
-      "development",
+      "dev",
       "service"
     ],
     "website": "https://agentflow.geili.ai/",
     "author": "geiliai",
     "version": "0.3.5",
-    "release": "9",
+    "release": "11",
     "depends": "+agentflow +luci-app-agentflow",
     "luci_entry": "/cgi-bin/luci/admin/services/agentflow",
     "meta_dir": "apps/agentflow/app-meta-agentflow"
@@ -109,12 +109,12 @@
     "description_en": "Install and run Anthropic Claude Code on iStoreOS with a protected browser terminal.",
     "tags": [
       "ai",
-      "development"
+      "dev"
     ],
     "website": "https://code.claude.com/docs/",
     "author": "LinkEase",
     "version": "2.1.326",
-    "release": "3",
+    "release": "6",
     "depends": "+claude-code +luci-app-claude-code +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/claude",
     "meta_dir": "apps/claude-code/app-meta-claude-code"
@@ -160,12 +160,12 @@
     "description_en": "Install and run OpenAI Codex on iStoreOS with a protected browser terminal.",
     "tags": [
       "ai",
-      "development"
+      "dev"
     ],
     "website": "https://developers.openai.com/codex/cli",
     "author": "LinkEase",
     "version": "0.172.0",
-    "release": "3",
+    "release": "5",
     "depends": "+codex +luci-app-codex +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/codex",
     "meta_dir": "apps/codex/app-meta-codex"
@@ -182,7 +182,7 @@
     "website": "https://www.ddnsto.com/",
     "author": "xiaobao",
     "version": "4.2.9",
-    "release": "1",
+    "release": "2",
     "depends": "+ddnsto +luci-app-ddnsto +luci-i18n-ddnsto-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/ddnsto",
     "meta_dir": "apps/ddnsto/app-meta-ddnsto"
@@ -259,14 +259,12 @@
     "description_en": "DeepSeek Harness Web workbench for models, sessions, tools, approvals and plugins, running in a controlled Docker container.",
     "tags": [
       "ai",
-      "development",
-      "docker",
-      "service"
+      "docker"
     ],
     "website": "https://github.com/deepseek-ai/deepseek-harness",
     "author": "DeepSeek AI / LinkEase",
     "version": "1.0.0",
-    "release": "2",
+    "release": "5",
     "depends": "+dsh +luci-app-dsh +luci-i18n-dsh-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/dsh",
     "meta_dir": "apps/dsh/app-meta-dsh"
@@ -317,7 +315,7 @@
     "website": "https://www.koolcenter.com/t/topic/9148",
     "author": "xiaobao",
     "version": "0.8.10",
-    "release": "22",
+    "release": "23",
     "depends": "+fastnet +luci-app-fastnet +luci-i18n-fastnet-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/fastnet",
     "meta_dir": "apps/fastnet/app-meta-fastnet"
@@ -379,14 +377,13 @@
     "description": "运行在您的服务器上的自我改进型人工智能代理。它采用跨会话累积的分层内存、在您离线时运行的定时任务调度程序，以及自动保存可重用程序的技能系统。",
     "description_en": "The self-improving AI agent that runs on your server. Layered memory that accumulates across sessions, a cron scheduler that fires while you're offline, and a skills system that saves reusable procedures automatically.",
     "tags": [
-      "messaging",
-      "server",
-      "tool"
+      "ai",
+      "docker"
     ],
     "website": "https://get-hermes.ai/",
     "author": "linkease/hermes",
     "version": "1.0.0",
-    "release": "1",
+    "release": "3",
     "depends": "+luci-app-hermes +luci-i18n-hermes-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/hermes",
     "meta_dir": "apps/hermes/app-meta-hermes"
@@ -469,7 +466,7 @@
     "website": "https://kspeeder.com/",
     "author": "xiaobao",
     "version": "0.9.1",
-    "release": "11",
+    "release": "13",
     "depends": "+istoreenhance +luci-app-istoreenhance +luci-i18n-istoreenhance-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/istoreenhance",
     "meta_dir": "apps/istoreenhance/app-meta-istoreenhance"
@@ -586,7 +583,7 @@
     "website": "https://ai.koolcenter.com",
     "author": "koolcenter",
     "version": "1.0.25",
-    "release": "12",
+    "release": "16",
     "depends": "+luci-app-kaiplus +kaiplus +luci-i18n-kaiplus-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/kaiplus",
     "meta_dir": "apps/kaiplus/app-meta-kaiplus"
@@ -598,12 +595,12 @@
     "description_en": "Install and run Moonshot AI Kimi Code on iStoreOS with a protected browser terminal.",
     "tags": [
       "ai",
-      "development"
+      "dev"
     ],
     "website": "https://www.kimi.com/code/docs/en/",
     "author": "LinkEase",
     "version": "2.7.3",
-    "release": "3",
+    "release": "6",
     "depends": "+kimi +luci-app-kimi +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/kimi",
     "meta_dir": "apps/kimi/app-meta-kimi"
@@ -653,7 +650,7 @@
     "website": "https://www.linkease.com/",
     "author": "xiaobao",
     "version": "3.0.0",
-    "release": "3",
+    "release": "4",
     "depends": "+linkease-runtime-transition +linkease +luci-app-linkease +luci-lib-linkeasefile +luci-i18n-linkease-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/linkease",
     "meta_dir": "apps/linkease/app-meta-linkease"
@@ -670,7 +667,7 @@
     "website": "https://www.linkease.com/",
     "author": "xiaobao",
     "version": "3.0.32",
-    "release": "7",
+    "release": "8",
     "depends": "+linkease-runtime-transition +linkease +linkeasefull +luci-app-linkeasefull +luci-app-linkeasefull-embed +luci-lib-linkeasefile +luci-i18n-linkeasefull-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/linkeasefull",
     "meta_dir": "apps/linkeasefull/app-meta-linkeasefull"
@@ -698,12 +695,12 @@
     "description": "在持久磁盘管理多个固定版本的开发运行时及私有运行库。",
     "description_en": "Persistent versioned language runtimes and private runtime libraries.",
     "tags": [
-      "development"
+      "dev"
     ],
     "website": "https://mise.jdx.dev/",
     "author": "LinkEase",
     "version": "0.1.1",
-    "release": "3",
+    "release": "7",
     "depends": "+mise-runtime +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/mise",
     "meta_dir": "apps/mise/app-meta-mise"
@@ -809,6 +806,23 @@
     "meta_dir": "apps/nextcloud/app-meta-nextcloud"
   },
   {
+    "id": "octop",
+    "title": "Octop",
+    "description": "Octop 自托管多用户 AI 助手平台，支持会话、Agent、渠道和定时任务，提供精简与完整容器配置。",
+    "description_en": "Octop self-hosted multi-user AI assistant with agents, channels and scheduled tasks, available in lite and full container profiles.",
+    "tags": [
+      "ai",
+      "docker"
+    ],
+    "website": "https://github.com/TencentCloud/Octop",
+    "author": "TencentCloud / LinkEase",
+    "version": "1.0.0",
+    "release": "1",
+    "depends": "+octop +luci-app-octop +luci-i18n-octop-zh-cn +docker-deps",
+    "luci_entry": "/cgi-bin/luci/admin/services/octop",
+    "meta_dir": "apps/octop/app-meta-octop"
+  },
+  {
     "id": "oneapi",
     "title": "OneAPI",
     "description": "OneAPI 是LLM API 管理 \u0026 分发系统，支持 OpenAI、Azure、Anthropic Claude、Google Gemini、DeepSeek。",
@@ -836,7 +850,7 @@
     "website": "https://github.com/openclaw/openclaw",
     "author": "xiaobao",
     "version": "0.1.13",
-    "release": "2",
+    "release": "3",
     "depends": "+luci-app-openclawmgr +luci-i18n-openclawmgr-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/openclawmgr",
     "meta_dir": "apps/openclawmgr/app-meta-openclawmgr"
@@ -848,12 +862,12 @@
     "description_en": "Install and run OpenCode on iStoreOS with a protected browser terminal.",
     "tags": [
       "ai",
-      "development"
+      "dev"
     ],
     "website": "https://opencode.ai/docs/",
     "author": "LinkEase",
     "version": "2.4.1",
-    "release": "3",
+    "release": "7",
     "depends": "+opencode +luci-app-opencode +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/opencode",
     "meta_dir": "apps/opencode/app-meta-opencode"
@@ -1023,7 +1037,7 @@
     "website": "https://sun-panel-doc.enianteam.com",
     "author": "hslr-s/sun-panel",
     "version": "1.3.1",
-    "release": "7",
+    "release": "8",
     "depends": "+luci-i18n-sunpanel-zh-cn +sunpanel +luci-app-sunpanel",
     "luci_entry": "/cgi-bin/luci/admin/services/sunpanel",
     "meta_dir": "apps/sunpanel/app-meta-sunpanel"

@@ -1,0 +1,26 @@
+<%+cbi/map%>
+<%
+local facts = require("luci.model.octop").status()
+local task_running = facts.task and facts.task.running
+-%>
+<div class="cbi-page-actions control-group">
+<% if task_running then %>
+  <input class="btn cbi-button cbi-button-apply" type="button" value="<%:Task Running%>&hellip;" onclick="taskd.show_log('octop')" />
+<% else %>
+  <input class="btn cbi-button cbi-button-save" type="button" value="<%:Save%>" onclick="cbi_submit(this, 'cbi.apply', 'save')" />
+<% if facts.state == 'uninstalled' then %>
+  <input class="btn cbi-button cbi-button-apply" type="button" value="<%:Install%>" onclick="cbi_submit(this, 'cbi.apply', 'install')" />
+<% elseif facts.actual then %>
+  <input class="btn cbi-button cbi-button-apply" type="button" value="<%:Apply deployment%>" onclick="cbi_submit(this, 'cbi.apply', 'upgrade')" />
+<% if facts.state == 'running' then %>
+  <input class="btn cbi-button cbi-button-remove" type="button" value="<%:Stop%>" onclick="cbi_submit(this, 'cbi.apply', 'stop')" />
+  <input class="btn cbi-button cbi-button-reload" type="button" value="<%:Rebuild and restart%>" onclick="cbi_submit(this, 'cbi.apply', 'restart')" />
+<% else %>
+  <input class="btn cbi-button cbi-button-apply" type="button" value="<%:Start%>" onclick="cbi_submit(this, 'cbi.apply', 'start')" />
+  <input class="btn cbi-button cbi-button-remove" type="button" value="<%:Remove container (keep data)%>" onclick="if (confirm('<%:Remove the stopped container and keep its data?%>')) cbi_submit(this, 'cbi.apply', 'rm')" />
+<% end; end; end %>
+</div>
+<%+tasks/embed%>
+<% if self.auto_show_task and task_running then %>
+<script>taskd.show_log('octop');</script>
+<% end %>

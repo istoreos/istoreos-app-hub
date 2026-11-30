@@ -1,0 +1,78 @@
+<%
+local facts = require("luci.model.octop").status()
+local json = require "luci.jsonc"
+local dispatcher = require "luci.dispatcher"
+local function js(value)
+	return json.stringify(value):gsub("<", "\\u003c"):gsub(">", "\\u003e"):gsub("&", "\\u0026")
+end
+-%>
+<div id="octop-status" class="cbi-section">
+  <table class="table">
+    <tr class="tr"><td class="td"><%:Service status%></td><td class="td" id="octop-state"></td></tr>
+    <tr class="tr"><td class="td"><%:Version (actual / target)%></td><td class="td" id="octop-version"></td></tr>
+    <tr class="tr"><td class="td"><%:Profile (actual / selected)%></td><td class="td" id="octop-profile"></td></tr>
+    <tr class="tr"><td class="td"><%:Web port (actual / selected)%></td><td class="td" id="octop-port"></td></tr>
+    <tr class="tr"><td class="td"><%:Data directory (actual / selected)%></td><td class="td" id="octop-data"></td></tr>
+    <tr class="tr"><td class="td"><%:Workspace (actual / selected)%></td><td class="td" id="octop-workspace"></td></tr>
+    <tr class="tr"><td class="td"><%:Latest operation%></td><td class="td" id="octop-task"></td></tr>
+    <tr class="tr"><td class="td"><%:Resource warning%></td><td class="td" id="octop-resource"></td></tr>
+    <tr class="tr"><td class="td"><%:Deployment recovery%></td><td class="td" id="octop-recovery"></td></tr>
+  </table>
+  <p><%:Uncached images require at least 4 GiB (Lite) or 8 GiB (Full) of Docker space, plus recovery space. Available RAM: 512 MiB / 1 GiB. Container memory limit: 1 GiB.%></p>
+  <p><%:Only the Web port is published. Octop keeps its own login and setup wizard.%></p>
+  <p><%:Full shares the 1 GiB container limit. Large OCR pages and concurrent browser/model tasks can exceed it.%></p>
+  <a id="octop-open" class="btn cbi-button cbi-button-apply" target="_blank" rel="noopener noreferrer" href="<%=dispatcher.build_url('admin','services','linkease_apps','open')%>?id=octop"><%:Open Octop%></a>
+  <button id="octop-password-button" class="btn" type="button"><%:Show first-run setup password%></button>
+  <button class="btn" type="button" onclick="taskd.show_log('octop')"><%:Operation log%></button>
+  <p><output id="octop-password" aria-live="polite"></output></p>
+</div>
+<script>
+(function () {
+  var facts = <%=js(facts)%>;
+  var open = document.getElementById('octop-open');
+  var secret = document.getElementById('octop-password');
+  var button = document.getElementById('octop-password-button');
+  var timer;
+  function text(id, value) { document.getElementById('octop-' + id).textContent = value; }
+  function show(value) {
+    var actual = value.actual || {}, desired = value.desired || {};
+    text('state', value.state + (value.health ? ' / ' + value.health : ''));
+    text('version', (actual.version || '—') + ' / ' + value.target_version);
+    text('profile', (actual.image_profile || '—') + ' / ' + desired.image_profile);
+    text('port', (actual.port || '—') + ' / ' + desired.port);
+    text('data', (actual.data_path || '—') + ' / ' + desired.data_path);
+    text('workspace', (actual.workspace_path || '—') + ' / ' + desired.workspace_path);
+    text('resource', actual.oom_killed ? '<%:Docker reports an out-of-memory kill. Reduce workload and inspect service health.%>' : '—');
+    var task = value.task || {};
+    text('recovery', value.recovery_pending ?
+      (task.running ? '<%:Deployment transaction in progress.%>' : '<%:Recovery is pending. Check the operation log before retrying; recovery points are retained.%>') : '—');
+    text('task', task.running ? '<%:Task running; view the operation log for progress.%>' :
+      task.exit_code === 404 ? '—' : task.exit_code === 0 ? '<%:Succeeded%>' :
+      '<%:Failed; view the operation log. Exit code:%> ' + task.exit_code);
+    open.hidden = !value.ready;
+    button.disabled = !value.ready;
+  }
+  show(facts);
+  XHR.poll(10, '<%=dispatcher.build_url("admin","services","octop","status")%>', null, function (xhr, value) {
+    if (xhr.status === 200 && value) show(value);
+  });
+  button.addEventListener('click', function () {
+    clearTimeout(timer);
+    secret.textContent = '';
+    button.disabled = true;
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '<%=dispatcher.build_url("admin","services","octop","wizard_password")%>', true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    xhr.onload = function () {
+      button.disabled = false;
+      if (xhr.status === 200) {
+        try { secret.textContent = JSON.parse(xhr.responseText).password; }
+        catch (e) { secret.textContent = '<%:Setup password unavailable.%>'; }
+      } else secret.textContent = '<%:Setup is complete, the service is unavailable, or access was denied.%>';
+      timer = setTimeout(function () { secret.textContent = ''; }, 60000);
+    };
+    xhr.onerror = function () { button.disabled = false; secret.textContent = '<%:Request failed.%>'; };
+    xhr.send('token=' + encodeURIComponent(<%=js(dispatcher.context.authtoken)%>));
+  });
+}());
+</script>
