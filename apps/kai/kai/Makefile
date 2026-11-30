@@ -28,7 +28,7 @@ define Package/$(PKG_NAME)
 	SUBMENU:=
 	TITLE:=KAI
 	DEPENDS:=+opencode +kai-runtime-tools +kai-agent +luci-lib-linkeaseauth +ca-bundle +curl +jq
-	EXTRA_DEPENDS:=opencode (>=2.4.1-$(if $(CONFIG_USE_APK),r)5)
+	EXTRA_DEPENDS:=opencode (>=2.4.1-$(if $(CONFIG_USE_APK),r)5), kai-agent (>=0.0.30-$(if $(CONFIG_USE_APK),r)2)
 	URL:=https://github.com/linkease/istore-ai-helper
 endef
 

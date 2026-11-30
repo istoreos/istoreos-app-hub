@@ -50,7 +50,7 @@ status() {
 	fi
 	if [ ! -f "$state_file" ]; then
 		emit_unavailable "managed iStoreOS skills are not installed"
-		return 0
+		return 5
 	fi
 	if [ -L "$state_dir" ] || [ -L "$state_file" ] || ! jq -e \
 		--arg selection "$SELECTION" '
