@@ -1,0 +1,80 @@
+{
+  "kind": "owning-recipe qualification IPKs",
+  "formal_sdk_release": false,
+  "apk": false,
+  "published": false,
+  "packages": [
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/bubblewrap_0.13.1-1_x86_64.ipk",
+      "sha256": "02ff38614f419c6b7b97f296224736c5a6ce8d58da9570d9bfdfe835591e70b8",
+      "bytes": 500001
+    },
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/dsh_0.2.1-4_all.ipk",
+      "sha256": "90d149f76b13f7a1fb7783d4dd43b73f49845b98157693b71570c16212d5cc53",
+      "bytes": 108099
+    },
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/luci-app-dsh_1.1.0-1_all.ipk",
+      "sha256": "85fdb2c8841d74ce190d63d915902ba9be3fbfa15cc370ae1e9266e821b78479",
+      "bytes": 6398
+    },
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/luci-i18n-dsh-zh-cn_1.1.0-1_all.ipk",
+      "sha256": "2c49cb1f3ff734056d185575c9118cb35c60890b30b68081acb36cff401ea176",
+      "bytes": 3269
+    },
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/mise-runtime_0.1.1-4_x86_64.ipk",
+      "sha256": "513ae02a4b307a100b22c6edcf8bafd7ca8989882b992939e2d86f41a1b2edb2",
+      "bytes": 772260
+    },
+    {
+      "architecture": "x86_64",
+      "path": "tmp/dsh-native-final-r3/packages-x86_64/mise_2026.8.14-r29_x86_64.ipk",
+      "sha256": "415c35ac24db2af4b6d63f6b11d27fcddad5b69d8cdf2a69477f27ccc593c55b",
+      "bytes": 33334468
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/bubblewrap_0.13.1-1_aarch64_generic.ipk",
+      "sha256": "47241c03b249dc9e709e45bfeefa1a8de30078b1fbde867875abb478b5d7c606",
+      "bytes": 511849
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/dsh_0.2.1-4_all.ipk",
+      "sha256": "90d149f76b13f7a1fb7783d4dd43b73f49845b98157693b71570c16212d5cc53",
+      "bytes": 108099
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/luci-app-dsh_1.1.0-1_all.ipk",
+      "sha256": "85fdb2c8841d74ce190d63d915902ba9be3fbfa15cc370ae1e9266e821b78479",
+      "bytes": 6398
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/luci-i18n-dsh-zh-cn_1.1.0-1_all.ipk",
+      "sha256": "2c49cb1f3ff734056d185575c9118cb35c60890b30b68081acb36cff401ea176",
+      "bytes": 3269
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/mise-runtime_0.1.1-4_aarch64_generic.ipk",
+      "sha256": "200c3573a61caa3d4629e17acf75226fbc7900a65f0449e480108f5e148f215c",
+      "bytes": 756108
+    },
+    {
+      "architecture": "aarch64",
+      "path": "tmp/dsh-native-final-r3/packages-aarch64/mise_2026.8.14-r29_aarch64_generic.ipk",
+      "sha256": "8606077b9f301161416fe672a12a2e7a2e349ff05c5db2a51d13e017a136686e",
+      "bytes": 36688103
+    }
+  ]
+}

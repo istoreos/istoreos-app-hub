@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "milestone": "M2",
+  "result": "failed_optimization_limit",
+  "optimization_rounds": 3,
+  "rounds": [
+    {"round":1,"changes":"Allow protected sticky parent directories used by iStoreOS /mnt","result":"Candidate manifests unreadable by dsh; ARM test shared manager lacked dependency-client"},
+    {"round":2,"changes":"Correct manifest ownership and use current shared manager public client","result":"Isolated smoke HOME inaccessible through its parent directory"},
+    {"round":3,"changes":"Correct isolated smoke parent traversal; review shell variable scope and recovery ownership","result":"x86_64 npm ci OOM-killed before smoke; ARM operation canceled on reaching optimization limit"}
+  ],
+  "candidate": {
+    "dsh":"0.2.2-rc.5",
+    "pnpm":"10.15.1",
+    "node":"24.22.1",
+    "npm":"11.19.1",
+    "package_lock_sha256":"3ccd5ac00a1fefad846346d462c3a2c0767be6b84f79ae652e77ad10f97c948b",
+    "installation":"npm ci --omit=dev --ignore-scripts, run as dedicated dsh UID"
+  },
+  "x86_64_failure": {
+    "host":"192.168.30.244",
+    "exit_code":137,
+    "kernel":"Out of memory: Killed process 9151 (npm ci)",
+    "uid":999,
+    "anonymous_rss_kib":1455364,
+    "total_vm_kib":3144824,
+    "file_rss_kib":1024,
+    "swap_kib":0,
+    "activated_release":false,
+    "transaction_cleanup":"settled; current and previous not created"
+  },
+  "implemented_but_not_accepted":[
+    "Public shared Node binding with protected receipt validation",
+    "Fixed DSH/pnpm production dependency lock and digest",
+    "Versioned candidates and isolated Web/native smoke",
+    "Atomic release pointers, retained previous release, data/workspace snapshots",
+    "Locking, owned-child interruption handling, recovery and retained-data removal",
+    "Device transaction acceptance script (NOT EXECUTED because installation failed)"
+  ],
+  "static_validation":{"shell_syntax":"passed","lua_syntax":"passed","node_syntax":"passed","existing_docker_contract_tests":11,"existing_docker_contract_result":"passed","diff_check":"passed"},
+  "cleanup":{"x86_64":"transaction settled, no active Native test process or current/previous pointer, native_enabled=0","aarch64":"transaction settled, no active Native test process or current/previous pointer, native_enabled=0","credentials":"Temporary M1 .env copies removed on .7, .244 and .93; original Docker credential source preserved","shared_manager":"ARM test used a development file overlay; .244 uses the M1 test manager. These are not final package installations."},
+  "next_verification":"Bound npm installation memory or prepare a verified prebuilt production dependency closure; then rerun both architectures and the transaction fault-injection suite.",
+  "later_milestones":{"M3":"not started; core init is only a prerequisite scaffold, not secure gateway acceptance","M4":"not started; files are not yet wired into the owning package recipe or LuCI"}
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "kind": "local owning-recipe IPK qualification candidate",
+  "architecture": "x86_64",
+  "sdk_release": false,
+  "apks_built": false,
+  "packages": [
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/dsh_0.2.1-4_all.ipk",
+      "sha256": "90d149f76b13f7a1fb7783d4dd43b73f49845b98157693b71570c16212d5cc53",
+      "depends": [
+        "docker",
+        "dockerd",
+        "ca-bundle",
+        "linkease-app-entry",
+        "mise-runtime (>= 0.1.1-4)",
+        "bubblewrap (>= 0.13.1-1)",
+        "curl",
+        "tar",
+        "jsonfilter",
+        "flock",
+        "coreutils-timeout",
+        "coreutils-stat",
+        "git",
+        "git-http",
+        "libstdcpp6",
+        "libatomic1"
+      ]
+    },
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/luci-app-dsh_1.1.0-1_all.ipk",
+      "sha256": "85fdb2c8841d74ce190d63d915902ba9be3fbfa15cc370ae1e9266e821b78479",
+      "depends": [
+        "dsh",
+        "luci-compat",
+        "luci-lib-taskd",
+        "luci-lib-linkeaseauth",
+        "linkease-app-entry",
+        "lsblk",
+        "zoneinfo-asia"
+      ]
+    },
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/luci-i18n-dsh-zh-cn_1.1.0-1_all.ipk",
+      "sha256": "2c49cb1f3ff734056d185575c9118cb35c60890b30b68081acb36cff401ea176",
+      "depends": [
+        "luci-app-dsh"
+      ]
+    },
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/bubblewrap_0.13.1-1_x86_64.ipk",
+      "sha256": "02ff38614f419c6b7b97f296224736c5a6ce8d58da9570d9bfdfe835591e70b8",
+      "depends": []
+    },
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/mise-runtime_0.1.1-4_x86_64.ipk",
+      "sha256": "513ae02a4b307a100b22c6edcf8bafd7ca8989882b992939e2d86f41a1b2edb2",
+      "depends": [
+        "mise (>= 2026.8.14-r28)",
+        "lua",
+        "libuci-lua",
+        "luci-lib-jsonc",
+        "luci-lib-nixio",
+        "curl",
+        "ca-bundle",
+        "tar",
+        "xz-utils",
+        "zstd",
+        "ks-cli",
+        "coreutils-stat",
+        "libstdcpp6",
+        "block-mount"
+      ]
+    },
+    {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/mise_2026.8.14-r29_x86_64.ipk",
+      "sha256": "415c35ac24db2af4b6d63f6b11d27fcddad5b69d8cdf2a69477f27ccc593c55b",
+      "depends": []
+    }
+  ],
+  "upgrade_fixture": {
+    "purpose": "Exercise real opkg version-upgrade hooks with an explicitly synthetic predecessor control version; not a historical Native release",
+    "package": {
+      "path": "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-final/packages-x86_64-r3/upgrade-fixture/dsh_0.2.1-3_all.ipk",
+      "sha256": "ccb14a299fe3338d0267fbb74e0b34d9064d14140b4b6c9669c74ea1294463f0",
+      "depends": [
+        "docker",
+        "dockerd",
+        "ca-bundle",
+        "linkease-app-entry",
+        "mise-runtime (>= 0.1.1-4)",
+        "bubblewrap (>= 0.13.1-1)",
+        "curl",
+        "tar",
+        "jsonfilter",
+        "flock",
+        "coreutils-timeout",
+        "coreutils-stat",
+        "git",
+        "git-http",
+        "libstdcpp6",
+        "libatomic1"
+      ]
+    }
+  },
+  "input_sha256": {
+    "apps/dsh/dsh/Makefile": "d6c20bd4631dfebef665277a82b05245c9317798c0e6ead04e5a363146d0f6bd",
+    "apps/dsh/luci-app-dsh/Makefile": "4ec27a0aa071e13813d71b70d6ab31f76006abb694134db1e23a3450a97d0fa9",
+    "apps/kaiplus/bubblewrap/Makefile": "eefba1881c8e7ebe2f99a496a22300dbd04ca13456ca8da6558a1388111c0362",
+    "apps/dsh/app-meta-dsh/Makefile": "9ce2a38cdafa4239bf68b6f5a1d9d1cef84a89ed8c4ec94884eae530c27d5461"
+  }
+}

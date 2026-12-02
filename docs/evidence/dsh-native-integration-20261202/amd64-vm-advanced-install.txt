@@ -1,0 +1,6 @@
+Pulling pinned DSH image: ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7d2ff641998577439b5b662db3d048ea3e60cd86441b91c3cc2d74ab9fcf72f7
+Pulling advanced gateway image: docker.io/library/caddy:2.11.4-alpine@sha256:040e9f7480b80b6d4a7e5013a21159b950a63dcbdb956e38abe2387fb28d9ec0
+6e9b55f58f0e09cffde77f9b317ce23b02913ea4c4398eded8ccd5b85b2f32b0
+f761ede594a4f29fd60bc8bde087734ec2884539498cfcf88520fbda1ab5a601
+DSH is healthy on the dedicated authenticated port.
+active:docker

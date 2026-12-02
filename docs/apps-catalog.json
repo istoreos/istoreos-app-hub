@@ -255,16 +255,17 @@
   {
     "id": "dsh",
     "title": "DSH",
-    "description": "DeepSeek Harness Web 工作台，提供模型、会话、工具、审批和插件能力，并在受控 Docker 容器中运行。",
-    "description_en": "DeepSeek Harness Web workbench for models, sessions, tools, approvals and plugins, running in a controlled Docker container.",
+    "description": "DeepSeek Harness Web 工作台，支持标准 Native 与 Docker 运行方式，提供模型、会话、工具、审批和插件能力。",
+    "description_en": "DeepSeek Harness Web workbench with Standard Native and Docker backends for models, sessions, tools, approvals and plugins.",
     "tags": [
       "ai",
-      "docker"
+      "docker",
+      "native"
     ],
     "website": "https://github.com/deepseek-ai/deepseek-harness",
     "author": "DeepSeek AI / LinkEase",
     "version": "1.0.0",
-    "release": "5",
+    "release": "6",
     "depends": "+dsh +luci-app-dsh +luci-i18n-dsh-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/dsh",
     "meta_dir": "apps/dsh/app-meta-dsh"

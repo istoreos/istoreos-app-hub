@@ -1,0 +1,4 @@
+PASS fresh Native metadata storage defaults
+PASS custom Native base retains a matching workspace default
+PASS existing legacy Docker profile and custom paths preserved
+PASS unconfigured Docker receives default paths

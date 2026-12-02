@@ -1,0 +1,1 @@
+{"host": "192.168.30.244", "passed": 8, "checks": ["target_backend", "native_base_dir", "native_install_source", "_native_rollback", "authenticated_launch", "launch_requires_router_auth", "key_never_displayed", "owning_runtime_registration"]}

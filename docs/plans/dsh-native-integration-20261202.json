@@ -1,0 +1,63 @@
+{
+  "milestone": "M4",
+  "status": "passed",
+  "optimization_round": 3,
+  "maximum_optimization_rounds": 3,
+  "goal": "Complete Standard Native management and preserve the existing Docker profiles",
+  "task_tree": {
+    "management": [
+      "LuCI backend target and Native storage/source",
+      "Native status and desktop launch",
+      "Native rollback action"
+    ],
+    "migration": [
+      "fresh Native default",
+      "legacy Docker preservation",
+      "isolated backend data and shared selected workspace"
+    ],
+    "switching": [
+      "serialized backend transitions",
+      "durable recovery journal",
+      "health-gated activation and failure restoration"
+    ],
+    "qualification": [
+      "owning recipe candidate IPKs",
+      "fresh install, upgrade and retained-data uninstall on both devices",
+      "Native browser/model/terminal/restart/rollback workflow",
+      "Standard and Browser Enhanced Docker regression"
+    ]
+  },
+  "acceptance": [
+    "Fresh config selects Native; old Docker configs keep Docker and their paths/profile",
+    "LuCI exposes Native/Docker, OCI/npm-ci, storage, healthy launch and rollback without internal tokens",
+    "Both switching directions preserve distinct app data and the same workspace contents",
+    "Failed/interrupted transitions restore the original configuration and healthy backend; only one backend serves the port",
+    "Both real architectures install and upgrade the exact candidate packages; uninstall retains application data/workspace and shared SDK",
+    "Packaged Native passes browser authentication, models/files/PTY, restart and data rollback; both existing Docker profiles retain their authentication/browser behavior"
+  ],
+  "excluded": [
+    "split Browser Worker",
+    "public package release",
+    "Git push"
+  ],
+  "round_1_findings": [
+    "Fresh package, LuCI and Native gateway pass on both architectures; ARM external-workspace upgrade/rollback passes",
+    "Real desktop iframe rejects login due to gateway frame-ancestors none",
+    "x86 acceptance device and original credential-source device became unreachable; cause unconfirmed"
+  ],
+  "round_2_findings": [
+    "ARM backend transitions, failure restoration, child recovery and external-workspace rollback pass",
+    "Same-device iframe authentication passes after CSP correction",
+    "Fresh fallback VM exposed incomplete aggregate opkg dependency installation; actual missing dependencies are being installed and audited recursively",
+    "Final review added physical data-overlap rejection, actual procd activity detection for invalid pending config, hostname.lan trust, and retained package-start retry marker"
+  ],
+  "round_3_findings": [
+    "Recursive dependency audit passed on ARM hardware and the isolated x86 KVM fallback",
+    "Real LuCI rollback submit required autoapply to enqueue the task",
+    "Real browser terminal inherited the disabled login shell; application environment now explicitly selects /bin/sh",
+    "Existing Advanced Docker gateway refresh incorrectly treated the stopped gateway as a stopped core; check the core container directly",
+    "Final browser/model/file/terminal, both real LuCI rollback buttons, Docker regressions and package retention checks all passed"
+  ],
+  "round_3_result": "All required final acceptance groups passed; physical ARM plus isolated x86 KVM fallback, with original x86 limitations explicitly retained",
+  "evidence_directory": "docs/evidence/dsh-native-integration-20261202"
+}

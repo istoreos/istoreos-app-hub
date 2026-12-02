@@ -1,0 +1,207 @@
+{
+  "host": "192.168.30.244",
+  "architecture": "amd64",
+  "relocated-native.json": {
+    "schema_version": 1,
+    "results": {
+      "identity": {
+        "ok": true,
+        "detail": {
+          "uid": 999,
+          "gid": 999,
+          "arch": "x64",
+          "node": "v24.22.1"
+        }
+      },
+      "workspace": {
+        "ok": true
+      },
+      "private-read-denied": {
+        "ok": true
+      },
+      "sqlite": {
+        "ok": true
+      },
+      "koffi": {
+        "ok": true
+      },
+      "sharp": {
+        "ok": true
+      },
+      "ripgrep": {
+        "ok": true,
+        "detail": "ripgrep 15.0.0 (rev 3a612f88b8)"
+      },
+      "shell-and-git": {
+        "ok": true,
+        "detail": "git version 2.50.2"
+      },
+      "flock": {
+        "ok": true
+      },
+      "pty-input-resize-exit": {
+        "ok": true,
+        "detail": {
+          "input": true,
+          "resize": true,
+          "exit": 0
+        }
+      },
+      "subprocess-module": {
+        "ok": true
+      },
+      "dsh-sandbox": {
+        "ok": true,
+        "detail": {
+          "runner": "bwrap",
+          "enforcement": "full",
+          "outsideWriteDenied": true
+        }
+      }
+    }
+  },
+  "relocated-web.json": {
+    "schema_version": 1,
+    "ok": true,
+    "unauthenticated": 401,
+    "exchange": 303,
+    "root": 200,
+    "assets": 11,
+    "websocket": 101,
+    "port": 13081
+  },
+  "payload-extract.log": {
+    "ok": true,
+    "arch": "amd64",
+    "entries": 102371,
+    "unpacked_bytes": 1019060628,
+    "lock_sha256": "3ccd5ac00a1fefad846346d462c3a2c0767be6b84f79ae652e77ad10f97c948b",
+    "archive_sha256": "f8955afada8be332a9d4aa15cd1283c88f24a162c95fc1613fe4609c9528a289",
+    "max_rss_kib": 217548
+  },
+  "real_model": {
+    "completed": true,
+    "final_marker": true,
+    "session": "session-311bd036-b11d-4952-bf50-e56078e17bf6",
+    "completed_tool_calls": 4,
+    "file_sha256": "deccb1cce965f2ed00d3d2f9f71b11ff7409ac40673f8d4477859f510830f5ef"
+  },
+  "cache_allocated_kib_after": 222304,
+  "cache_allocated_kib_before": 148,
+  "mirror": [
+    "https://registry.linkease.net:5443/"
+  ],
+  "old_release_directory_removed_by_rename": true,
+  "scope_note": "x86_64 sandbox still uses the M1-only bwrap adapter; final sandbox packaging belongs to later lifecycle qualification",
+  "transactions": [
+    {
+      "check": "upgrade-and-previous-retained",
+      "ok": true
+    },
+    {
+      "check": "rollback-restores-program-data-and-workspace",
+      "ok": true
+    },
+    {
+      "check": "bad-lock-fails-with-old-service-preserved",
+      "ok": true
+    },
+    {
+      "check": "unavailable-download-fails-with-old-service-preserved",
+      "ok": true
+    },
+    {
+      "check": "bad-payload-hash-preserves-live-data",
+      "ok": true
+    },
+    {
+      "check": "candidate-health-failure-preserves-live-data",
+      "ok": true
+    },
+    {
+      "check": "concurrent-operation-rejected",
+      "ok": true
+    },
+    {
+      "check": "killed-installer-recovers-with-old-service-preserved",
+      "ok": true
+    },
+    {
+      "check": "removal-preserves-data-workspace-and-shared-runtime",
+      "ok": true
+    },
+    {
+      "check": "reactivation-offline",
+      "ok": true
+    }
+  ],
+  "activation_failure": {
+    "check": "activated-health-failure-restores-program-data-and-service",
+    "ok": true
+  },
+  "accelerator_evidence": {
+    "configured_mirror": true,
+    "tls_probe_http_200": true,
+    "cache_grew": true,
+    "global_cold_cache_route_qualified": false
+  },
+  "runtime_permissions": {
+    "uid": 999,
+    "gid": 999,
+    "supplementary_groups": [
+      999
+    ],
+    "program_owner": 0,
+    "program_write_denied": true
+  },
+  "storage_failures": [
+    {
+      "check": "missing-disk-rejected",
+      "ok": true
+    },
+    {
+      "check": "symlink-parent-rejected",
+      "ok": true
+    },
+    {
+      "check": "shared-runtime-overlap-rejected",
+      "ok": true
+    },
+    {
+      "check": "unmanaged-nonempty-directory-rejected",
+      "ok": true
+    },
+    {
+      "check": "insufficient-space-preserves-old-service",
+      "ok": true
+    },
+    {
+      "check": "backup-and-restoration-space-budgeted",
+      "ok": true
+    },
+    {
+      "check": "nested-mount-rejected-before-rename-transactions",
+      "ok": true
+    }
+  ],
+  "final_health_before_cleanup": "running",
+  "temporary_credentials_removed": true,
+  "fault_wrapper_removed": true,
+  "transaction_settled": true,
+  "snapshot_hardening": [
+    {
+      "check": "bad-snapshot-sha-preserves-current-program-data-and-service",
+      "ok": true
+    },
+    {
+      "check": "sized-snapshot-restores-data-workspace-and-sparse-file",
+      "ok": true
+    },
+    {
+      "check": "interrupted-partial-snapshot-reclaimed-before-service-restart",
+      "ok": true
+    }
+  ],
+  "final_service_state": "stopped",
+  "test_services_stopped": true
+}

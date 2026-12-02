@@ -12,6 +12,54 @@ msgstr ""
 msgid "DSH"
 msgstr "DSH"
 
+msgid "Run Standard Native or Docker DSH. Configure access and storage here; models, sessions and tools remain in DSH."
+msgstr "以标准 Native 或 Docker 方式运行 DSH。此处配置访问与存储，模型、会话和工具仍在 DSH 内管理。"
+
+msgid "Deployment backend"
+msgstr "部署方式"
+
+msgid "Native — Standard"
+msgstr "Native 原生标准版"
+
+msgid "Docker"
+msgstr "Docker 容器"
+
+msgid "Install/Upgrade or Restart applies this selection. A failed switch restores the previous backend. Native and Docker keep separate settings and sessions and share the selected workspace."
+msgstr "安装/升级或重启后应用所选方式，切换失败会恢复原方式。Native 与 Docker 分别保留设置和会话，共享所选工作区。"
+
+msgid "Native data directory"
+msgstr "Native 数据目录"
+
+msgid "Choose an empty directory on a mounted disk. Configure Runtime Environments storage first. Native stores releases, settings and rollback snapshots here; uninstall preserves the data and shared runtime."
+msgstr "请选择已挂载磁盘中的空目录，并先配置「运行环境」的存储。此目录保存 Native 程序、设置和回滚快照；卸载保留数据和共享运行环境。"
+
+msgid "Native installation"
+msgstr "Native 安装方式"
+
+msgid "Prebuilt dependencies — recommended"
+msgstr "下载预构建依赖（推荐）"
+
+msgid "Install dependencies locally — more memory required"
+msgstr "本机安装依赖（需要更大内存）"
+
+msgid "Prebuilt dependencies use Docker download acceleration and run directly on the device after extraction. Local installation uses npm ci. There is no automatic fallback between these choices."
+msgstr "预构建依赖通过 Docker 加速下载，解压后直接在设备上运行。本机安装使用 npm ci；两种方式不会自动互相回退。"
+
+msgid "Both backends use this workspace. Native requires it on the same mounted filesystem as its data, with protected parent directories. If blank, Native uses its data directory plus /workspace. Switching adjusts workspace ownership; no settings or sessions are copied between backends."
+msgstr "两种运行方式共享此工作区。Native 要求工作区与其数据位于同一挂载文件系统，且上级目录权限受保护。留空时 Native 使用其数据目录下的 workspace。切换时调整工作区属主，不在两种方式之间复制设置或会话。"
+
+msgid "Leave blank to keep the current key. Native signs in with this key; Docker uses username dsh. A new key takes effect after Install/Upgrade or Restart and is never displayed again."
+msgstr "留空保留当前密钥。Native 直接使用密钥登录，Docker 的用户名为 dsh。新密钥在安装/升级或重启后生效，不会再次显示。"
+
+msgid "Roll back Native"
+msgstr "回滚 Native"
+
+msgid "Restore previous release and data"
+msgstr "恢复上一版本及数据"
+
+msgid "Stops Native and restores the previous program, settings and workspace snapshot. Newer data is retained in the backup directory."
+msgstr "停止 Native 后恢复上一程序、设置和工作区快照，较新的数据仍保留在备份目录中。"
+
 msgid "Run the DeepSeek Harness Web workbench in a protected container. Configure access and storage here; models, sessions and tools remain in DSH."
 msgstr "在受保护的容器中运行 DeepSeek Harness Web 工作台。此处仅配置访问与存储，模型、会话和工具仍由 DSH 管理。"
 

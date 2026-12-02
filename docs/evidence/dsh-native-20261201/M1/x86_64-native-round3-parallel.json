@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "results": {
+    "identity": {
+      "ok": true,
+      "detail": {
+        "uid": 998,
+        "gid": 998,
+        "arch": "x64",
+        "node": "v24.22.1"
+      }
+    },
+    "workspace": {
+      "ok": true
+    },
+    "private-read-denied": {
+      "ok": true
+    },
+    "sqlite": {
+      "ok": true
+    },
+    "koffi": {
+      "ok": true
+    },
+    "sharp": {
+      "ok": true
+    },
+    "ripgrep": {
+      "ok": true,
+      "detail": "ripgrep 15.0.0 (rev 3a612f88b8)"
+    },
+    "shell-and-git": {
+      "ok": true,
+      "detail": "git version 2.50.2"
+    },
+    "flock": {
+      "ok": true
+    },
+    "pty-input-resize-exit": {
+      "ok": false,
+      "message": "PTY timeout"
+    },
+    "subprocess-module": {
+      "ok": true
+    },
+    "dsh-sandbox": {
+      "ok": true,
+      "detail": {
+        "runner": "bwrap",
+        "enforcement": "full",
+        "outsideWriteDenied": true
+      }
+    }
+  }
+}

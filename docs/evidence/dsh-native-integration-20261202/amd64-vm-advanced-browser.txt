@@ -1,0 +1,2 @@
+FINAL_DSH_ADVANCED_ACCEPTANCE=PASS health=healthy port=23130 auth=401 root=200 assets=11 novnc_unauth=401 novnc=200 websocket=101 chromium=ready
+FINAL_DSH_ADVANCED_BROWSER=PASS document=200 assets=4 failed=0

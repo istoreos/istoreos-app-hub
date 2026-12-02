@@ -1,0 +1,39 @@
+{
+  "arm64": {
+    "kind": "physical iStoreOS device",
+    "host": "192.168.30.93",
+    "memory_gib": 4,
+    "native_base": "/mnt/nvme0n1-1/Configs/DSH-Native-Final-20261202",
+    "workspace": "/mnt/nvme0n1-1/Configs/DSH-Workspace-Final-20261202",
+    "other_applications": "Not stopped or reconfigured by this task"
+  },
+  "amd64": {
+    "kind": "isolated iStoreOS x86_64 KVM fallback",
+    "ssh_port": 23144,
+    "router_port": 23180,
+    "native_port": 23130,
+    "cpu": "host, including SSE4.2 required by the real sharp build",
+    "memory_gib": 4,
+    "disk": "dedicated 32 GiB guest data disk, serial DSH-M4-DATA",
+    "base_sha256": "91531146010b87a4e6a4e8b33f3d83df95cd45161c2587b309eaf42659648c4c",
+    "base_provenance": "Independent read-only copy of the existing Quickstart qualification base. Includes Quickstart v4 storage guard; not stock firmware or a formal SDK image build. Original fixture/backing files were not modified.",
+    "native_base": "/mnt/dsh-native-m4/Configs/DSH-Native-Final-20261202",
+    "workspace": "/mnt/dsh-native-m4/Configs/DSH-Workspace-Final-20261202",
+    "dependency_installation": "Actual installed packages and virtual providers recursively audited; no fake dependency providers",
+    "cleanup": "DSH services disabled; own VM powered off and serial power-down confirmed"
+  },
+  "original_x86": {
+    "hosts": ["192.168.30.244", "192.168.30.7"],
+    "status": "Became unreachable during M4. Cause not established or claimed fixed. Original .244 passed M3 and initial M4 package, gateway and LuCI checks before losing access.",
+    "m3_original_x86_memory_gib": 2,
+    "limitation": "Final M4 x86 regression used the 4 GiB KVM fallback, not the original physical device. The earlier .7 resource-sensitive failure is not declared fixed."
+  },
+  "builder": {
+    "host": "j2.hk",
+    "payload_build": "/projects/dsh-native-distribution/r20261202-01",
+    "m4_readonly_image_qualification": "/projects/dsh-native-distribution/m4-qualification",
+    "last_free_space_gib": 12,
+    "shared_images_or_volumes_pruned": false,
+    "original_buildx_directory_modified": false
+  }
+}

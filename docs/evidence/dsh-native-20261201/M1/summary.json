@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "source_baseline": "bdec3c9",
+  "milestone": "M1",
+  "status": "not_passed",
+  "stop_reason": "Three optimization rounds completed; the full dual-architecture acceptance gate remains unmet",
+  "candidate": {
+    "package": "@deepseek-ai/dsh",
+    "version": "0.2.2-rc.5",
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "glibc": "2.39",
+    "lockfile": "docs/evidence/dsh-p1-20261125/fixture/package-lock.json",
+    "lockfile_sha256": "7d9a411ebe3f79ab5d166050f4cc7bf814192ca61c7474db7bf0640e1de80532",
+    "closure_install": "npm ci --omit=dev --ignore-scripts; architecture-specific optional packages selected on the SSD build host",
+    "ssd_work_directories": [
+      "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-native-m1.b3rAyV",
+      "/var/cache/build-cache/users/911/projects/istoreos-app-hub-84579ea4b917/work/dsh-native-m1-arm.AhORi8"
+    ]
+  },
+  "optimization_rounds": [
+    {"round": 1, "change": "Restore root-owned candidate application directory mode 0755 after tar inherited the build temporary directory mode 0700", "result": "Native dependencies load as the application UID; sandbox result masked by an incorrect test cleanup method"},
+    {"round": 2, "change": "Use the installed Cordis root.fiber.dispose() lifecycle interface", "result": "ARM native probe fully passes; x86_64 sandbox reports SANDBOX_UNAVAILABLE because the SDK reconstructs PATH"},
+    {"round": 3, "change": "Expose the scoped x86_64 bwrap probe adapter through the application's private npm bin directory and run resource-heavy checks sequentially", "result": "Both architectures pass native probes, including real DSH sandbox confinement. x86_64 parallel PTY run timed out, while the unchanged isolated final run passes. x86_64 real-model task still times out at 180 seconds"}
+  ],
+  "architectures": {
+    "x86_64": {
+      "host": "192.168.30.7",
+      "application_uid": 998,
+      "native_probe": "passed in isolated final run",
+      "pty_input_resize_exit": "passed in isolated final run",
+      "sandbox": "DSH LocalSandboxProvider selects bwrap and denies writes to an otherwise UID-writable directory outside workspace",
+      "sandbox_artifact_limit": "M1-only distro bwrap 0.9.0 adapter with private GNU libraries; this is not a completed production bubblewrap package or release",
+      "web": "not accepted; a test Web process started but the complete HTTP/asset/WebSocket probe was not completed on this architecture",
+      "real_model": {"exit_code": 124, "deadline_seconds": 180, "final_answer": false, "output_file": false},
+      "restart_persistence": "not accepted",
+      "observations": "Concurrent Web/probe execution reduced available memory to about 150 MiB and one process entered disk sleep. The model timeout cause has not been uniquely established. An unauthenticated HTTPS probe to the configured model endpoint returned 401 in about 0.16 seconds"
+    },
+    "aarch64": {
+      "host": "192.168.30.93",
+      "application_uid": 999,
+      "native_probe": "passed",
+      "pty_input_resize_exit": "passed",
+      "sandbox": "Installed bubblewrap 0.13.1; actual DSH LocalSandboxProvider confinement passes",
+      "web": {"unauthenticated": 401, "token_exchange": 303, "root": 200, "assets": 11, "websocket_upgrade": 101, "bind": "127.0.0.1:13081"},
+      "real_model": {"exit_code": 0, "completed_tool_calls": 5, "tools": ["bash"], "final_answer": "DSH_NATIVE_MODEL_OK", "output_bytes": 26, "output_sha256": "b2792f2c17a1d38459b8a834bd95755162757daae9f71e35bcf00dd7f55f42ef"},
+      "restart_persistence": "New headless process resumed the original Session and read the unchanged result; final marker DSH_NATIVE_RESUME_OK. A subsequent Web restart passed HTTP/assets/WebSocket again"
+    }
+  },
+  "local_checks": ["node --check native_probe.cjs", "node --check native_web_probe.cjs", "sh -n native_exec.sh", "sh -n native_bwrap_probe.sh", "git diff --check"],
+  "cleanup": {
+    "test_web_listeners_remaining": 0,
+    "temporary_provider_env_copies_removed": true,
+    "original_provider_configuration_preserved": true,
+    "production_dsh_scripts_or_uci_changed": false,
+    "test_application_accounts_retained": ["dsh on each test host"],
+    "test_directories_retained": ["/mnt/mise-runtime/Configs/DSH-Native-M1-20261201", "/mnt/nvme0n1-1/Configs/DSH-Native-M1-20261201"],
+    "note": "Candidate files and private diagnostic logs remain for resumption. No product runtime implementation, IPK/APK, firmware/kernel change or public release was made"
+  },
+  "next_milestones": {"M2": "not_started", "M3": "not_started", "M4": "not_started"}
+}

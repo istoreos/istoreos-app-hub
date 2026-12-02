@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "rounds": 3,
+  "iterations": [
+    {
+      "round": 1,
+      "finding": "nixio.fs.chmod requires octal string; gateway bootstrap failed closed"
+    },
+    {
+      "round": 2,
+      "finding": "Chromium form POST with no-referrer sent Origin:null; HTTP clients did not reproduce"
+    },
+    {
+      "round": 3,
+      "result": "passed",
+      "change": "same-origin login Referrer-Policy retains strict Origin checking; both real browsers and full lifecycle/reboot/permission/model tests pass"
+    }
+  ],
+  "results": {
+    "amd64": {
+      "gateway_checks": 31,
+      "lifecycle_checks": 7,
+      "native_checks": 12,
+      "browser": true,
+      "model_file_tools": true,
+      "real_reboot": true
+    },
+    "arm64": {
+      "gateway_checks": 31,
+      "lifecycle_checks": 7,
+      "native_checks": 12,
+      "browser": true,
+      "model_file_tools": true,
+      "real_reboot": true
+    }
+  },
+  "sandbox": {
+    "version": "0.13.1",
+    "x86_m1_adapter_removed": true,
+    "build_script": "apps/dsh/tools/build-test-bubblewrap.sh",
+    "qualification_candidate_not_public_sdk_release": true
+  },
+  "scope": "M3; final LuCI, backend switching and package qualification remain M4"
+}

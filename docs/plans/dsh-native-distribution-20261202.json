@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "goal": "Build fixed DSH production closures on j2.hk, publish DockerHub payloads, and accept OCI/local-npm Native installation sources on both real architectures",
+  "maximum_rounds": 3,
+  "round": 3,
+  "status": "passed",
+  "builder": "root@j2.hk:/projects/dsh-native-distribution/r20261202-01",
+  "repository": "linkease/dsh-native-deps",
+  "task_tree": [
+    {
+      "id": "D1",
+      "tasks": [
+        "builder/storage/buildx preflight",
+        "immutable Node and lock inputs",
+        "server npm ci for amd64 and arm64"
+      ],
+      "acceptance": "Both archives identify the fixed Node/npm/DSH/lock and contain target-specific production prebuilds",
+      "status": "passed"
+    },
+    {
+      "id": "D2",
+      "tasks": [
+        "relocatable archive and relative-link validation",
+        "versioned payload build/push",
+        "anonymous manifest/config verification"
+      ],
+      "acceptance": "Two immutable DockerHub digests match published receipts and device payload identities",
+      "status": "passed"
+    },
+    {
+      "id": "D3",
+      "tasks": [
+        "explicit oci/npm-ci source",
+        "safe streaming extraction",
+        "candidate isolation",
+        "same transaction/backup/rollback"
+      ],
+      "acceptance": "OCI invokes no npm install; npm-ci stays available and produces the same locked application",
+      "status": "passed"
+    },
+    {
+      "id": "D4",
+      "tasks": [
+        "real kspeeder download checks",
+        "cross-directory native/Web verification",
+        "upgrade and data rollback",
+        "checksum/download/health/concurrency/interruption failure tests"
+      ],
+      "acceptance": "Both real architectures pass delivery and transaction checks; failures preserve the current program/data",
+      "status": "passed"
+    }
+  ],
+  "boundaries": [
+    "Browser Worker deferred",
+    "M3 authentication gateway and M4 LuCI/backend/package qualification remain separate",
+    "No cleanup of unrelated builder images/volumes or shared caches"
+  ],
+  "evidence_directory": "docs/evidence/dsh-native-distribution-20261202"
+}

@@ -1,0 +1,3 @@
+PASS workspace cannot expose Docker settings
+PASS physical Docker data alias overlap rejected
+PASS running Native restored after invalid pending configuration

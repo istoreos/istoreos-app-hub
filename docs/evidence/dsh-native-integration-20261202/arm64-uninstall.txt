@@ -1,0 +1,2 @@
+PASS package uninstall retains data/workspace/shared SDK and removes release pointers
+PASS package reinstall retains data/workspace and installed dependencies

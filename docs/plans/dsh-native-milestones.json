@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "scope": "Standard Native and existing Docker compatibility; Browser Worker split deferred",
+  "maximum_optimization_rounds_per_milestone": 3,
+  "required_architectures": [
+    "x86_64",
+    "aarch64"
+  ],
+  "milestones": [
+    {
+      "id": "M1",
+      "status": "passed",
+      "optimization_round": 2,
+      "continuation": 1,
+      "tasks": [
+        "locked Node/DSH dependencies",
+        "non-root native capabilities",
+        "official Web/assets/WebSocket",
+        "real-model shell and file operations",
+        "restart persistence"
+      ],
+      "acceptance": "All tasks pass on both real iStoreOS architectures, without root execution or disabled native functionality",
+      "candidate": {
+        "dsh": "0.2.2-rc.5",
+        "node": "24.22.1",
+        "npm": "11.19.1",
+        "glibc": "2.39"
+      },
+      "test_hosts": {
+        "x86_64": [
+          "192.168.30.7",
+          "192.168.30.244"
+        ],
+        "aarch64": "192.168.30.93"
+      },
+      "evidence_directory": "docs/evidence/dsh-native-20261201/M1",
+      "remaining_gate": null,
+      "known_limitation": "192.168.30.7 remains resource-sensitive; successful x86_64 acceptance used 192.168.30.244. The timeout on .7 is not declared fixed."
+    },
+    {
+      "id": "M2",
+      "status": "passed",
+      "optimization_round": 3,
+      "stop_reason": null,
+      "evidence_directory": "docs/evidence/dsh-native-distribution-20261202",
+      "tasks": [
+        "fixed runtime binding and verified artifacts",
+        "versioned installation and isolated candidate",
+        "atomic activation and previous release",
+        "interruption/concurrency recovery",
+        "consistent data backup and rollback",
+        "uninstall retains user data and shared runtime"
+      ],
+      "acceptance": "Fresh install, upgrade, rollback and fault injection preserve the original working deployment and data",
+      "continuation": 1,
+      "historical_failure_evidence": "docs/evidence/dsh-native-20261201/M2/summary.json",
+      "delivery": "Default pinned OCI dependency payload, with explicit npm-ci alternative; no automatic fallback"
+    },
+    {
+      "id": "M3",
+      "status": "passed",
+      "tasks": [
+        "procd lifecycle and child cleanup",
+        "offline restart",
+        "loopback DSH and authenticated native gateway",
+        "HTTP/WebSocket/Host/Origin checks",
+        "secret handling",
+        "verified non-root permissions and sandbox capabilities"
+      ],
+      "acceptance": "Both architectures pass lifecycle, reboot, authentication and permission checks and still perform model/tool operations",
+      "optimization_round": 3,
+      "evidence_directory": "docs/evidence/dsh-native-service-20261202"
+    },
+    {
+      "id": "M4",
+      "status": "passed",
+      "tasks": [
+        "LuCI management and desktop launch",
+        "fresh Native default and legacy Docker preservation",
+        "bidirectional transactional backend switch",
+        "Docker profile regression",
+        "package and metadata version updates",
+        "real installation-package end-to-end acceptance"
+      ],
+      "acceptance": "Final packages pass fresh install, upgrade, retained-data uninstall and the complete LuCI-to-model/terminal/restart/rollback workflow on both architectures",
+      "optimization_round": 3,
+      "evidence_directory": "docs/evidence/dsh-native-integration-20261202",
+      "qualification_environment": "ARM hardware and isolated x86 KVM fallback; see test-environments.json for original x86 limitation"
+    }
+  ]
+}

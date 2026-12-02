@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "x86_64": {
+    "host": "192.168.30.244",
+    "non_root_uid": 999,
+    "native_checks_passed": 12,
+    "real_model": "qwen3.8-flash",
+    "session": "session-9bd6e40c-03ac-451f-bb36-cc75b7b1b3dc",
+    "shell_calls_completed": 4,
+    "file_bytes": 26,
+    "file_sha256": "b2792f2c17a1d38459b8a834bd95755162757daae9f71e35bcf00dd7f55f42ef",
+    "resumed_without_cli_provider_patch": "DSH_NATIVE_RESUME_OK",
+    "web_initial_and_restart": {"unauthenticated":401,"exchange":303,"root":200,"assets":11,"websocket":101}
+  },
+  "aarch64": {
+    "host": "192.168.30.93",
+    "native_checks_passed": 12,
+    "real_model_and_resume": "passed; see original summary.json",
+    "web": "see aarch64-web-final.json"
+  },
+  "limitations": [
+    "The resource-constrained .7 host still stalls; its failure evidence is preserved.",
+    "x86_64 sandbox proof uses an M1-only bubblewrap adapter; final packaged bubblewrap must be validated in later milestones.",
+    "These are architecture feasibility probes, not acceptance of final installation packages."
+  ]
+}

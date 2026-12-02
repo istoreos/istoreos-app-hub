@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "rounds": 3,
+  "goal": "Remote npm-ci production closure + DockerHub payload delivery and explicit OCI/local-npm Native preparation",
+  "iterations": [
+    {
+      "round": 1,
+      "result": "candidate check failed",
+      "finding": "pnpm package.json is not exported as a package subpath; payload publication/extraction succeeded"
+    },
+    {
+      "round": 2,
+      "result": "diagnostic reproduction",
+      "finding": "Stage diagnostics isolated ERR_PACKAGE_PATH_NOT_EXPORTED; dependency archive contents were intact"
+    },
+    {
+      "round": 3,
+      "result": "passed",
+      "change": "Read the pinned pnpm manifest by file path and execute pnpm --version; completed both-device delivery, relocation, model and transaction acceptance; final storage review added sized/completed sparse snapshots, partial-snapshot recovery, strict rollback error propagation and explicit GNU tar selection"
+    }
+  ],
+  "builder": "root@j2.hk:/projects/dsh-native-distribution/r20261202-01",
+  "publication": {
+    "schema_version": 1,
+    "builder": "root@j2.hk",
+    "artifacts": {
+      "amd64": {
+        "schema_version": 1,
+        "arch": "amd64",
+        "dsh": "0.2.2-rc.5",
+        "node": "24.22.1",
+        "npm": "11.19.1",
+        "pnpm": "10.15.1",
+        "lock_sha256": "3ccd5ac00a1fefad846346d462c3a2c0767be6b84f79ae652e77ad10f97c948b",
+        "archive_sha256": "f8955afada8be332a9d4aa15cd1283c88f24a162c95fc1613fe4609c9528a289",
+        "archive_bytes": 233034244,
+        "unpacked_bytes": 1019060628,
+        "entry_count": 102371,
+        "reference": "linkease/dsh-native-deps@sha256:ec073f247909fdddb8f7af198f37699c090b42c1ccc16d1679b94036f9c9bcd3",
+        "tag": "linkease/dsh-native-deps:0.2.2-rc.5-node24.22.1-r20261202-01-amd64",
+        "config_id": "sha256:2fc67dfa87b380f5186b8320ca5fdfafd7f4ea475c6726510a5f775360ebb7db",
+        "wire_bytes": 235512831,
+        "published": true
+      },
+      "arm64": {
+        "schema_version": 1,
+        "arch": "arm64",
+        "dsh": "0.2.2-rc.5",
+        "node": "24.22.1",
+        "npm": "11.19.1",
+        "pnpm": "10.15.1",
+        "lock_sha256": "3ccd5ac00a1fefad846346d462c3a2c0767be6b84f79ae652e77ad10f97c948b",
+        "archive_sha256": "656bb10119bffe5aeecc0e10ee161656a122bd9c4fbfb8aefc91e1c881620a71",
+        "archive_bytes": 235544570,
+        "unpacked_bytes": 1025135787,
+        "entry_count": 102371,
+        "reference": "linkease/dsh-native-deps@sha256:d4308b10db9da5f5b55b1e3888663096435e8d580c3f43145265159b2f4e201c",
+        "tag": "linkease/dsh-native-deps:0.2.2-rc.5-node24.22.1-r20261202-01-arm64",
+        "config_id": "sha256:c15ab9e0acd2fc0fe4ee46fdaa720104d70932281fae402456f22d853c9a7430",
+        "wire_bytes": 238370669,
+        "published": true
+      }
+    }
+  },
+  "multiarch_index": {
+    "reference": "linkease/dsh-native-deps@sha256:144c89d290bb0d16e11fd187279ecdfb343e65f88aea74dbc687ac590f1777f1",
+    "platforms": [
+      {
+        "architecture": "amd64",
+        "os": "linux"
+      },
+      {
+        "architecture": "arm64",
+        "os": "linux"
+      }
+    ]
+  },
+  "device_results": {
+    "amd64": {
+      "native_checks": 12,
+      "web_assets": 11,
+      "websocket": 101,
+      "model_and_file_io": true,
+      "extract_max_rss_kib": 217548,
+      "transaction_checks": 10,
+      "storage_failure_checks": 7,
+      "activated_failure_rollback": true,
+      "snapshot_hardening_checks": 3
+    },
+    "arm64": {
+      "native_checks": 12,
+      "web_assets": 11,
+      "websocket": 101,
+      "model_and_file_io": true,
+      "extract_max_rss_kib": 206696,
+      "transaction_checks": 10,
+      "storage_failure_checks": 7,
+      "activated_failure_rollback": true,
+      "snapshot_hardening_checks": 3
+    }
+  },
+  "native_npm_source": {
+    "successful_native_ci": "Both target closures installed directly on j2.hk; AMD64 candidate passed versions/native/Web smoke as nobody",
+    "device_failure_path": "ARM64 local npm branch reached ENOTCACHED with an absent Docker socket, preserved the old healthy service, and restored OCI source",
+    "positive_on_device_ci_tested": false
+  },
+  "local_tests": {
+    "passed": 17,
+    "includes": "11 existing Docker contracts and 6 payload tests; shell/Lua/Node syntax and diff checks passed"
+  },
+  "security_cleanup": {
+    "temporary_model_credentials_removed": true,
+    "test_activation_wrapper_removed": true,
+    "interrupted_transactions_settled": true,
+    "test_services_stopped": true
+  },
+  "scope_limits": [
+    "This is M2 dependency delivery/preparation acceptance, not completion of M3 authentication/lifecycle or M4 LuCI/final IPK/APK qualification",
+    "x86_64 sandbox probe still uses the M1-only adapter; final production sandbox package is not accepted",
+    "kspeeder mirror configuration/TLS/cache growth were observed; no global cold-cache network-route benchmark is claimed",
+    "M1 resource-constrained .7 model stall remains unclosed"
+  ],
+  "builder_storage_after": "df reported 22G available on /projects and Docker root (same filesystem)"
+}

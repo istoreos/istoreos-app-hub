@@ -1,0 +1,13 @@
+{
+  "reference": "linkease/dsh-native-deps@sha256:144c89d290bb0d16e11fd187279ecdfb343e65f88aea74dbc687ac590f1777f1",
+  "platforms": [
+    {
+      "architecture": "amd64",
+      "os": "linux"
+    },
+    {
+      "architecture": "arm64",
+      "os": "linux"
+    }
+  ]
+}

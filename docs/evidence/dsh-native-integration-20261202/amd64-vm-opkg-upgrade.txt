@@ -1,0 +1,7 @@
+Downgrading dsh on root from 0.2.1-4 to 0.2.1-3...
+active:native
+Configuring dsh.
+Upgrading dsh on root from 0.2.1-3 to 0.2.1-4...
+active:native
+Configuring dsh.
+PASS-final-candidate-real-version-upgrade

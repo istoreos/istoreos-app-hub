@@ -12,7 +12,7 @@ class DshContract(unittest.TestCase):
         return (ROOT / relative).read_text(encoding="utf-8")
 
     def test_runtime_profiles_are_pinned_and_explicit(self):
-        script = self.read("dsh/files/dsh.sh")
+        script = self.read("dsh/files/dsh-docker.sh")
         config = self.read("dsh/files/dsh.config")
         cbi = self.read("luci-app-dsh/luasrc/model/cbi/dsh.lua")
 
@@ -26,7 +26,7 @@ class DshContract(unittest.TestCase):
         self.assertIn('profile:value("advanced"', cbi)
 
     def test_advanced_profile_protects_the_browser_desktop(self):
-        script = self.read("dsh/files/dsh.sh")
+        script = self.read("dsh/files/dsh-docker.sh")
         caddy = self.read("dsh/files/advanced.Caddyfile")
 
         self.assertIn('GATEWAY_NAME="dsh-gateway"', script)
@@ -51,7 +51,7 @@ class DshContract(unittest.TestCase):
         self.assertIn("@desktop path /novnc-*", caddy)
 
     def test_container_uses_a_dedicated_authenticated_port(self):
-        script = self.read("dsh/files/dsh.sh")
+        script = self.read("dsh/files/dsh-docker.sh")
         for fragment in (
             '--publish "$port:3080"',
             '--env "DSH_CONTAINER_KEY=$admin_key"',
@@ -89,14 +89,14 @@ class DshContract(unittest.TestCase):
         )
 
     def test_replacement_has_health_gate_and_rollback(self):
-        script = self.read("dsh/files/dsh.sh")
+        script = self.read("dsh/files/dsh-docker.sh")
         self.assertIn('ROLLBACK_NAME="dsh-rollback"', script)
         self.assertIn("docker rename \"$CONTAINER_NAME\" \"$ROLLBACK_NAME\"", script)
         self.assertIn("if ! wait_healthy", script)
         self.assertGreaterEqual(script.count("restore_previous"), 3)
 
     def test_root_path_is_native_and_has_no_html_rewrite(self):
-        script = self.read("dsh/files/dsh.sh")
+        script = self.read("dsh/files/dsh-docker.sh")
         acceptance = self.read("tests/device_acceptance.sh")
         self.assertNotIn("prepare_rebased_index", script)
         self.assertNotIn("auth-bootstrap.js", script)

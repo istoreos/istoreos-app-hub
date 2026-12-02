@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "milestone": "M4",
+  "optimization_rounds": 3,
+  "maximum_optimization_rounds": 3,
+  "scope": "Standard Native and retained Standard/Browser Enhanced Docker; split Browser Worker remains deferred",
+  "results": {
+    "arm64": {
+      "gateway_checks": 33,
+      "management_checks": 8,
+      "native_capabilities": 12,
+      "installed_dependency_packages": 158,
+      "dependency_version_constraints": 46,
+      "real_browser_model_file_and_terminal": true,
+      "real_luci_button_program_data_workspace_rollback": true,
+      "actual_opkg_version_upgrade": true,
+      "installed_source_files_matched": 23,
+      "uninstall_reinstall_retains_data_workspace_and_shared_sdk": true,
+      "credential_cleanup": true
+    },
+    "amd64-vm": {
+      "gateway_checks": 33,
+      "management_checks": 8,
+      "native_capabilities": 12,
+      "installed_dependency_packages": 158,
+      "dependency_version_constraints": 46,
+      "real_browser_model_file_and_terminal": true,
+      "real_luci_button_program_data_workspace_rollback": true,
+      "actual_opkg_version_upgrade": true,
+      "installed_source_files_matched": 23,
+      "uninstall_reinstall_retains_data_workspace_and_shared_sdk": true,
+      "credential_cleanup": true
+    }
+  },
+  "shared_checks": {
+    "local_contracts": 17,
+    "bidirectional_switch_fault_recovery_and_concurrency": 7,
+    "storage_isolation_and_invalid_pending_configuration": 3,
+    "migration_and_metadata_defaults": 6,
+    "existing_docker_standard_and_advanced": true,
+    "advanced_real_chromium_and_stop_start_gateway_recovery": true,
+    "own_vm_actual_reboot": true
+  },
+  "final_candidate": {
+    "dsh_package": "0.2.1-4",
+    "luci_package": "1.1.0-1",
+    "metadata": "1.0.0-6",
+    "core": "0.2.2-rc.5",
+    "kind": "owning-recipe qualification IPKs, not formal SDK/APK/feed release",
+    "artifact_manifest": "candidate-artifacts.json",
+    "upgrade_fixture": "Explicit synthetic predecessor control version 0.2.1-3; not a historical Native release"
+  },
+  "round_3_corrections": [
+    "LuCI rollback button triggers apply and enqueues the actual task",
+    "Application SHELL=/bin/sh permits real UI terminals while login remains disabled for the service account",
+    "Advanced gateway refresh checks the running core directly when the gateway is stopped"
+  ],
+  "environment_evidence": "test-environments.json",
+  "limitations": [
+    "M3 ran on both original physical architectures, including the 2 GiB x86 device. Final M4 x86 qualification used an isolated 4 GiB KVM guest after original .244/.7 lost connectivity; that original connectivity/resource issue is not declared fixed.",
+    "These are candidate IPKs built from owning installation recipes and maintainer hooks; no formal SDK/APK build or feed/Git release was performed."
+  ],
+  "historical_partial_captures": [
+    "amd64-migration.txt and amd64-native-rollback.txt were interrupted by original host loss and are not pass evidence.",
+    "amd64-vm-uninstall.txt is the interrupted first harness capture; the completed continued verification and fixture correction are recorded in amd64-vm-uninstall.json."
+  ],
+  "cleanup": "Temporary provider envs removed and scanned; services stopped/disabled, independent VM powered off. User data, SDKs, original model-provider configuration, other applications and shared buildx files retained."
+}

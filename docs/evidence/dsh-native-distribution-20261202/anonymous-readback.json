@@ -1,0 +1,14 @@
+{
+  "amd64": {
+    "anonymous_manifest_config_verified": true,
+    "reference": "linkease/dsh-native-deps@sha256:ec073f247909fdddb8f7af198f37699c090b42c1ccc16d1679b94036f9c9bcd3",
+    "wire_bytes": 235512831,
+    "platform": "linux/amd64"
+  },
+  "arm64": {
+    "anonymous_manifest_config_verified": true,
+    "reference": "linkease/dsh-native-deps@sha256:d4308b10db9da5f5b55b1e3888663096435e8d580c3f43145265159b2f4e201c",
+    "wire_bytes": 238370669,
+    "platform": "linux/arm64"
+  }
+}

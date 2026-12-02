@@ -1,0 +1,38 @@
+{
+  "milestone": "M3",
+  "status": "passed",
+  "maximum_optimization_rounds": 3,
+  "optimization_round": 3,
+  "goal": "Authenticated non-root Native service with recoverable procd lifecycle on x86_64 and aarch64",
+  "task_tree": {
+    "service": [
+      "procd core and gateway",
+      "stop and detached-child cleanup",
+      "SIGKILL recovery",
+      "offline start and reboot persistence"
+    ],
+    "gateway": [
+      "root-only key bootstrap then UID/GID drop",
+      "login and CSRF",
+      "HTTP/assets/WebSocket proxy",
+      "Host/Origin allowlist",
+      "key rotation revokes sessions"
+    ],
+    "qualification": [
+      "both architectures",
+      "production sandbox replaces M1 adapter",
+      "native tools and model operations",
+      "secret and permission checks"
+    ]
+  },
+  "acceptance": [
+    "Unauthenticated HTTP/assets/WebSocket fail; valid key opens the official root/assets/WebSocket",
+    "Wrong Host/Origin, token URL bypass and login CSRF fail",
+    "Root-owned 0600 administrator key is unreadable to dsh; neither key nor launch token appears in browser responses, UCI or Native logs",
+    "Core and gateway listen only after dropping to non-root; core binds loopback",
+    "Key rotation invalidates old sessions; SIGKILL respawns core and removes detached old children",
+    "Stop leaves no dsh UID processes; offline restart and real reboot restore healthy Native without npm or Docker",
+    "Both devices pass native sandbox, file, PTY and model qualification without the temporary M1 sandbox adapter"
+  ],
+  "evidence_directory": "docs/evidence/dsh-native-service-20261202"
+}

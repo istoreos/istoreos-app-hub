@@ -1,0 +1,6 @@
+{"check":"versions"}
+{"check":"koffi"}
+{"check":"sharp"}
+{"check":"sqlite"}
+{"check":"web-start"}
+{"ok":true,"node":"v24.22.1","dsh":"0.2.2-rc.5","web":200,"isolatedHome":"/projects/dsh-native-distribution/r20261202-01/native-ci-smoke/home/.dsh"}

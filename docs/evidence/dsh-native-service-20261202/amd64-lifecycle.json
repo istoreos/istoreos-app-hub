@@ -1,0 +1,1 @@
+{"schema_version": 1, "host": "192.168.30.244", "passed": 7, "checks": ["core_loopback_only", "both_instances_nonroot", "key_and_program_protected", "rotation_revokes_old_cookie", "core_sigkill_respawn_reaps_detached_child", "stop_reaps_all_application_processes", "offline_restart_no_installer"]}

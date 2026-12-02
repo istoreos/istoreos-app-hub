@@ -1,0 +1,13 @@
+{
+  "host": "127.0.0.1:23144",
+  "package_remove_executed": true,
+  "data_marker_retained": true,
+  "workspace_marker_retained": true,
+  "current_and_previous_pointers_removed": true,
+  "shared_runtime_binding_verified": true,
+  "retained_sdk_node_24_22_1_executed_nonroot": true,
+  "exclusive_service_uid_has_no_processes": true,
+  "packages_reinstalled": true,
+  "data_and_workspace_retained_after_reinstall": true,
+  "harness_note": "The first SDK check used a fixture filename other than runtime.json and was rejected by binding validation. Renamed that fixture under a protected directory and resumed the same uninstall verification before reinstalling. No product fix was needed. The checked-in acceptance script uses the corrected filename."
+}

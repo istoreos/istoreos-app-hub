@@ -1,0 +1,2 @@
+PASS legacy Docker profile, port and paths preserved
+PASS fresh package defaults to unprepared Standard Native

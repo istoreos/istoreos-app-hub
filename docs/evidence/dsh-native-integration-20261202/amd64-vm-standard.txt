@@ -1,0 +1,1 @@
+FINAL_DSH_DEVICE_ACCEPTANCE=PASS health=healthy port=23130 auth=303 root=200 bootstrap=200 assets=11 websocket=101 launcher=307 legacy_subpath=404

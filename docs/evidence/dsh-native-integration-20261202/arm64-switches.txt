@@ -1,0 +1,7 @@
+PASS Native-to-Docker shared workspace and isolated data
+PASS Docker-to-Native ownership and symlink boundary
+PASS failed Docker switch restores Native and config
+PASS failed Native switch restores Docker and config
+PASS killed backend switch recovery and child cleanup
+PASS concurrent operation refused
+PASS final Native restart

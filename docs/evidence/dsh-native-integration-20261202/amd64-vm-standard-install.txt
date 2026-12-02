@@ -1,0 +1,4 @@
+Pulling pinned DSH image: ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705
+a5dfc5ea6e4b93cfa64f799f49644ead4f417166ce8a33671470924a1304a587
+DSH is healthy on the dedicated authenticated port.
+active:docker
