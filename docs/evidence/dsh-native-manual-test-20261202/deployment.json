@@ -1,0 +1,42 @@
+{
+  "status": "ready_for_user_acceptance",
+  "checked_at_utc": "2026-12-02T06:37:57.636037+00:00",
+  "source_commit": "62daf7c3a01215e1afdd2e86f56e25ee0c753894",
+  "host": "192.168.30.93",
+  "architecture": "aarch64",
+  "web": "http://192.168.30.93:13080/",
+  "management": "http://192.168.30.93/cgi-bin/luci/admin/services/dsh",
+  "backend": "native",
+  "installation_source": "oci",
+  "npm_ci_executed": false,
+  "candidate_package": "dsh 0.2.1-4 / luci-app-dsh 1.1.0-1",
+  "formal_sdk_release": false,
+  "native_base": "/mnt/nvme0n1-1/Configs/DSH-Native-ManualTest-20261202",
+  "workspace": "/mnt/nvme0n1-1/Configs/DSH-Workspace-ManualTest-20261202",
+  "shared_runtime_root": "/mnt/nvme0n1-1/Configs/mise-runtime-acceptance-20261123/Runtime-live",
+  "node": "24.22.1",
+  "active_release": "releases/20261202143316-22998",
+  "processes": {
+    "core": {
+      "pid": 26816,
+      "uid": 999,
+      "running": true
+    },
+    "gateway": {
+      "pid": 26817,
+      "uid": 999,
+      "running": true
+    }
+  },
+  "gateway_checks": 33,
+  "management_checks": 8,
+  "package_payload_and_source_match": true,
+  "dependencies_complete": true,
+  "boot_autostart_enabled": true,
+  "model_api_key_preconfigured": false,
+  "administrator_key": "Existing root:0600 /etc/dsh/admin.key; not reset or copied into this report",
+  "prior_config_backup": "/etc/dsh/manual-test-20261202.pre-deploy.uci",
+  "extraction_max_rss_kib": 181632,
+  "extraction_memory_scope": "Extractor process only, not total application/system memory",
+  "manual_acceptance": "pending user confirmation"
+}
