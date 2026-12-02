@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "host": "192.168.30.93",
+  "package_version": "0.2.1-5",
+  "metadata_release": 7,
+  "browser_regression_scenarios": 4,
+  "gateway_checks": 34,
+  "management_checks": 8,
+  "local_contracts": 17,
+  "key_preserved": true,
+  "data_and_workspace_preserved": true,
+  "service_healthy": true,
+  "candidate_ipk": "tmp/dsh-native-login-fix-20261202/dsh_0.2.1-5_all.ipk",
+  "sha256": "aaff1e4544076e206ad60059ff55dc99e683ad699f21975a60838c54f015d6e0"
+}

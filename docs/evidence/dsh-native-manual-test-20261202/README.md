@@ -2,6 +2,8 @@
 
 Standard Native 的 M1–M4 开发与自动验收已完成。功能提交：`62daf7c3a01215e1afdd2e86f56e25ee0c753894`。本环境已部署并保持运行，等待用户人工确认；复杂的独立 Browser Worker 继续延期。
 
+后续人工验收发现的登录 403 已修复，运行包升级到 `0.2.1-5`。当前地址、数据与用户设置的密钥不变；修复及回归记录见 [登录修复验收](../dsh-native-login-fix-20261202/README.md)。本目录最初的 `deployment.json` 是首次部署时的历史快照。
+
 - 测试机：`192.168.30.93`，ARM64 实机。
 - DSH：[http://192.168.30.93:13080/](http://192.168.30.93:13080/)
 - LuCI：[DSH 管理页](http://192.168.30.93/cgi-bin/luci/admin/services/dsh)

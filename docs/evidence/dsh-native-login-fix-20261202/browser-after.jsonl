@@ -1,0 +1,4 @@
+{"scenario":"single","status":303,"origin":"http://192.168.30.93:13080","cookie_sent":true,"site":null}
+{"scenario":"two-tabs","status":303,"origin":"http://192.168.30.93:13080","cookie_sent":true,"site":null}
+{"scenario":"favicon","status":303,"origin":"http://192.168.30.93:13080","cookie_sent":true,"site":null}
+{"scenario":"legacy-cookie","status":303,"origin":"http://192.168.30.93:13080","cookie_sent":true,"site":null}

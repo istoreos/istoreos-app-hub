@@ -1,0 +1,4 @@
+Upgrading dsh on root from 0.2.1-4 to 0.2.1-5...
+active:native
+Configuring dsh.
+PASS-login-fix-upgrade-preserves-key-program-data-workspace-and-running-service

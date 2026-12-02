@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=dsh
 PKG_VERSION:=0.2.1
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 PKGARCH:=all
 
 include $(INCLUDE_DIR)/package.mk

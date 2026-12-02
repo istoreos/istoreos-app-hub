@@ -1,0 +1,10 @@
+{
+  "host": "192.168.30.93",
+  "single_browser_form": 303,
+  "first_form_after_opening_second_tab": 403,
+  "first_form_after_shared_cookie_resource_request": 403,
+  "expected_success_status": 303,
+  "reproduction": "native_login_browser_acceptance.cjs, scenarios two-tabs and favicon, both failed before the gateway fix",
+  "resource_scenario": "The resource request uses Playwright's shared-cookie API request context. An in-page fetch is blocked by the login page's CSP, so this does not assert that every browser automatically requests a favicon.",
+  "secrets_recorded": false
+}

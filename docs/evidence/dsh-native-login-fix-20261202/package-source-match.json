@@ -1,0 +1,1 @@
+{"source_files_matched": 24, "maintainer_hooks_matched": 2, "installed_files_matched": 23, "host": "192.168.30.93", "packages": [{"name": "dsh_0.2.1-5_all.ipk", "sha256": "aaff1e4544076e206ad60059ff55dc99e683ad699f21975a60838c54f015d6e0"}, {"name": "luci-app-dsh_1.1.0-1_all.ipk", "sha256": "85fdb2c8841d74ce190d63d915902ba9be3fbfa15cc370ae1e9266e821b78479"}], "passed": true}

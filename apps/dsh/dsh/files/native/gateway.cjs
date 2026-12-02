@@ -59,8 +59,15 @@ function main(){
   const headers={'Cache-Control':'no-store','Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff'};
   function reply(res,status,body='',extra={}){res.writeHead(status,{...headers,'Content-Security-Policy':framePolicy("default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",res.req),...extra});res.end(body)}
   function loginForm(req,res){
-    const csrf=signed();
-    reply(res,401,'<!doctype html><meta charset="utf-8"><title>DSH</title><h1>DSH</h1><form method="post" action="/_dsh/login"><input type="hidden" name="csrf" value="'+csrf+'"><label>Administrator key <input name="key" type="password" autocomplete="current-password" required maxlength="4096"></label><button>Sign in</button></form>',{'Content-Type':'text/html; charset=utf-8','Set-Cookie':cookieName+'_csrf='+csrf+'; HttpOnly; SameSite=Strict; Path=/_dsh/login; Max-Age=600'});
+    // Tabs share cookies. Reuse their signed nonce instead of invalidating a
+    // form whenever another tab opens. Root scope lets GET / see that nonce.
+    const existing=cookie(req,cookieName+'_csrf'),csrf=valid(existing)?existing:signed();
+    reply(res,401,'<!doctype html><meta charset="utf-8"><title>DSH</title><h1>DSH</h1><form method="post" action="/_dsh/login"><input type="hidden" name="csrf" value="'+csrf+'"><label>Administrator key <input name="key" type="password" autocomplete="current-password" required maxlength="4096"></label><button>Sign in</button></form>',{'Content-Type':'text/html; charset=utf-8','Set-Cookie':[
+      cookieName+'_csrf='+csrf+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=600',
+      // Remove the earlier narrower cookie, which otherwise shadows Path=/
+      // during POST /_dsh/login in browsers that used the previous version.
+      cookieName+'_csrf=; HttpOnly; SameSite=Strict; Path=/_dsh/login; Max-Age=0',
+    ]});
   }
   let failures=0,windowStart=Date.now(),upstreamToken='',upstreamCookie='',exchange;
   async function coreCookie(){
@@ -92,11 +99,15 @@ function main(){
       let body='',size=0;
       try{for await(const chunk of req){size+=chunk.length;if(size>16384){reply(res,413);return}body+=chunk.toString()}}catch{return}
       const fields=new URLSearchParams(body),csrf=fields.get('csrf');
-      if(!valid(csrf)||csrf!==cookie(req,cookieName+'_csrf'))return reply(res,403);
+      if(!valid(csrf)||csrf!==cookie(req,cookieName+'_csrf'))return reply(res,403,'<!doctype html><meta charset="utf-8"><title>DSH sign-in expired</title><h1>Sign-in page expired</h1><p>Reload the sign-in page and try again.</p><a href="/">Reload sign-in</a>',{'Content-Type':'text/html; charset=utf-8'});
       if(!crypto.timingSafeEqual(digest(fields.get('key')||''),keyHash)){failures++;return reply(res,401,'Invalid administrator key')}
-      return reply(res,303,'',{'Location':'/','Set-Cookie':[cookieName+'='+signed()+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200',cookieName+'_csrf=; HttpOnly; SameSite=Strict; Path=/_dsh/login; Max-Age=0']});
+      // Keep the short-lived CSRF cookie so another open form remains usable.
+      return reply(res,303,'',{'Location':'/','Set-Cookie':cookieName+'='+signed()+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200'});
     }
-    if(!valid(cookie(req,cookieName)))return loginForm(req,res);
+    if(!valid(cookie(req,cookieName))){
+      if(req.method==='GET'&&(req.url==='/'||req.url==='/_dsh/login'))return loginForm(req,res);
+      return reply(res,401,'Authentication required',{'Content-Type':'text/plain; charset=utf-8'});
+    }
     if(req.url==='/_dsh/logout'&&req.method==='POST')return reply(res,303,'',{'Location':'/','Set-Cookie':cookieName+'=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});
     try{
       const auth=await coreCookie();

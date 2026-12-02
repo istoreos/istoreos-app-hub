@@ -4,7 +4,7 @@
 This exercises recipe installation/hooks with real opkg. It is deliberately
 distinct from the canonical-feed SDK release build and does not produce APKs.
 """
-import argparse,hashlib,json,os,pathlib,shutil,subprocess,sys
+import argparse,hashlib,json,os,pathlib,re,shutil,subprocess,sys
 ROOT=pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'tools'))
 import local_ipk
@@ -25,12 +25,14 @@ def main():
     work=out/'stage-inputs';work.mkdir(exist_ok=True)
     result=[]
     recipe=ROOT/'apps/dsh/dsh/Makefile';text=recipe.read_text()
+    version=re.search(r'^PKG_VERSION:=(.+)$',text,re.M).group(1).strip()
+    release=int(re.search(r'^PKG_RELEASE:=(\d+)$',text,re.M).group(1))
     stage=stage_recipe('dsh',recipe,work/'dsh')
     hooks={phase:local_ipk.hook(text,'dsh',phase) for phase in ('postinst','prerm')}
     deps=['docker','dockerd','ca-bundle','linkease-app-entry','mise-runtime (>= 0.1.1-4)','bubblewrap (>= 0.13.1-1)','curl','tar','jsonfilter','flock','coreutils-timeout','coreutils-stat','git','git-http','libstdcpp6','libatomic1']
-    result.append(local_ipk.ipk(out,'dsh','0.2.1-4','all',stage,deps,hooks,['/etc/config/dsh']))
+    result.append(local_ipk.ipk(out,'dsh',f'{version}-{release}','all',stage,deps,hooks,['/etc/config/dsh']))
     fixture=out/'upgrade-fixture';fixture.mkdir(exist_ok=True)
-    upgrade_fixture=local_ipk.ipk(fixture,'dsh','0.2.1-3','all',stage,deps,hooks,['/etc/config/dsh'])
+    upgrade_fixture=local_ipk.ipk(fixture,'dsh',f'{version}-{release-1}','all',stage,deps,hooks,['/etc/config/dsh'])
     luci=work/'luci/stage';shutil.copytree(ROOT/'apps/dsh/luci-app-dsh/luasrc',luci/'usr/lib/lua/luci',dirs_exist_ok=True)
     postrm=local_ipk.hook((ROOT/'apps/dsh/luci-app-dsh/Makefile').read_text(),'luci-app-dsh','postrm')
     result.append(local_ipk.ipk(out,'luci-app-dsh','1.1.0-1','all',luci,['dsh','luci-compat','luci-lib-taskd','luci-lib-linkeaseauth','linkease-app-entry','lsblk','zoneinfo-asia'],{'postrm':postrm},[]))

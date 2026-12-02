@@ -265,7 +265,7 @@
     "website": "https://github.com/deepseek-ai/deepseek-harness",
     "author": "DeepSeek AI / LinkEase",
     "version": "1.0.0",
-    "release": "6",
+    "release": "7",
     "depends": "+dsh +luci-app-dsh +luci-i18n-dsh-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/dsh",
     "meta_dir": "apps/dsh/app-meta-dsh"

@@ -4,6 +4,8 @@ ROOT=pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'tools'))
 import local_ipk
 folder=pathlib.Path(sys.argv[1]);host=sys.argv[2] if len(sys.argv)>2 else None
+runtime_packages=list(folder.glob('dsh_*_all.ipk'))
+assert len(runtime_packages)==1,'Select a candidate directory containing one runtime version'
 mapping={}
 for source in (ROOT/'apps/dsh/dsh/files').iterdir():
     target={'dsh.config':'etc/config/dsh','dsh.init':'etc/init.d/dsh','dsh-native.init':'etc/init.d/dsh-native','dsh-native.defaults':'etc/uci-defaults/99-dsh-native','logo.svg':'usr/share/dsh/www/logo.svg'}
@@ -14,7 +16,7 @@ for source in (ROOT/'apps/dsh/dsh/files').iterdir():
 for source in (ROOT/'apps/dsh/luci-app-dsh/luasrc').rglob('*'):
     if source.is_file():mapping['usr/lib/lua/luci/'+str(source.relative_to(ROOT/'apps/dsh/luci-app-dsh/luasrc'))]=source
 hashes={};checks=0;packages=[]
-for name in ('dsh_0.2.1-4_all.ipk','luci-app-dsh_1.1.0-1_all.ipk'):
+for name in (runtime_packages[0].name,'luci-app-dsh_1.1.0-1_all.ipk'):
     package=folder/name;packages.append({'name':name,'sha256':local_ipk.sha(package)})
     with tarfile.open(package) as outer:
         with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
