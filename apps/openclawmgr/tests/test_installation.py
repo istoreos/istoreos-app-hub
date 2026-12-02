@@ -173,6 +173,9 @@ elif name == 'npm':
   if flag('BAD_PACK'): dest.write_bytes(b'tampered')
   print(json.dumps([{'name':'openclaw','version':version,'filename':tarball.name,'integrity':integrity}]))
  elif args[0]=='install':
+  if flag('STALE_DEPENDENCY_CACHE') and '--prefer-offline' in args:
+   print('No matching version found for fixture dependency in stale cache',file=sys.stderr)
+   finish(23)
   if flag('GIT_DEPENDENCY'):
    subprocess.run([os.environ['npm_config_git'],'clone','https://github.com/example/fixture.git'],check=True)
   if flag('BLOCK_INSTALL'):
@@ -386,6 +389,13 @@ class InstallationTests(unittest.TestCase):
         packs=[v for k,v in d.events() if k=='npm' and v[0]=='pack']
         self.assertEqual(views,[['view','openclaw@latest','--json']])
         self.assertEqual(packs[0][1],'openclaw@'+LATEST_VERSION)
+
+    def test_dependency_install_revalidates_persistent_packument_cache(self):
+        d=self.device; self.ok(d.run(STALE_DEPENDENCY_CACHE=1))
+        installs=[v for k,v in d.events() if k=='npm' and v[0]=='install']
+        self.assertEqual(len(installs),1)
+        self.assertIn('--prefer-online',installs[0])
+        self.assertNotIn('--prefer-offline',installs[0])
 
     def test_stable_and_compat_channels_pin_exact_reviewed_versions(self):
         stable=Device();self.addCleanup(stable.close);self.ok(stable.run())
