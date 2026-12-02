@@ -1,0 +1,39 @@
+{
+  "dsh_python_contracts_and_payload_tests": {
+    "passed": 17,
+    "failed": 0
+  },
+  "node_actual_gateway_and_registry_tests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "shared_app_entry_contracts": {
+    "passed": 5,
+    "failed": 0
+  },
+  "shared_apps_package_contracts": {
+    "passed": 8,
+    "failed": 0
+  },
+  "extended_managed_apps": {
+    "test_methods": 4,
+    "failed_method": "test_upgrade_restarts_only_active_apps_and_reports_restart_failure",
+    "failed_subcases": [
+      "kaiplus running=true restart_status=7",
+      "agentflow running=true restart_status=7"
+    ],
+    "source_matches_HEAD": true,
+    "unrelated_files_changed": false
+  },
+  "native_gateway_live_security_checks": 34,
+  "browser_gates": "See per-profile, managed Docker and restored Native receipts.",
+  "test_harness_fixes": [
+    "Existing workspace menu requires Add workspace before Edit path",
+    "Wait for fresh terminal size probe files instead of reusing stale output"
+  ],
+  "passed_dsh_scope": true,
+  "published_context_matches_source": true,
+  "source_installed_match_after_final_restore": true,
+  "evidence_json_valid": true,
+  "shell_syntax": true
+}

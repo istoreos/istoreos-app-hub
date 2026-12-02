@@ -29,16 +29,19 @@ def main():
     release=int(re.search(r'^PKG_RELEASE:=(\d+)$',text,re.M).group(1))
     stage=stage_recipe('dsh',recipe,work/'dsh')
     hooks={phase:local_ipk.hook(text,'dsh',phase) for phase in ('postinst','prerm')}
-    deps=['docker','dockerd','ca-bundle','linkease-app-entry','mise-runtime (>= 0.1.1-4)','bubblewrap (>= 0.13.1-1)','curl','tar','jsonfilter','flock','coreutils-timeout','coreutils-stat','git','git-http','libstdcpp6','libatomic1']
+    deps=['ca-bundle','linkease-app-entry','lua','luci-lib-jsonc','luci-lib-nixio','curl','tar','jsonfilter','flock','coreutils-timeout','coreutils-stat']
     result.append(local_ipk.ipk(out,'dsh',f'{version}-{release}','all',stage,deps,hooks,['/etc/config/dsh']))
+    for package, dependencies in [('dsh-native',[f'dsh (>= {version}-{release})','mise-runtime (>= 0.1.1-4)','bubblewrap (>= 0.13.1-1)','git','git-http','libstdcpp6','libatomic1']),('dsh-docker',[f'dsh (>= {version}-{release})','docker','dockerd'])]:
+        dependency_stage=stage_recipe(package,recipe,work/package)
+        result.append(local_ipk.ipk(out,package,f'{version}-{release}','all',dependency_stage,dependencies,{'prerm':local_ipk.hook(text,package,'prerm')},[]))
     fixture=out/'upgrade-fixture';fixture.mkdir(exist_ok=True)
     upgrade_fixture=local_ipk.ipk(fixture,'dsh',f'{version}-{release-1}','all',stage,deps,hooks,['/etc/config/dsh'])
     luci=work/'luci/stage';shutil.copytree(ROOT/'apps/dsh/luci-app-dsh/luasrc',luci/'usr/lib/lua/luci',dirs_exist_ok=True)
     postrm=local_ipk.hook((ROOT/'apps/dsh/luci-app-dsh/Makefile').read_text(),'luci-app-dsh','postrm')
-    result.append(local_ipk.ipk(out,'luci-app-dsh','1.1.0-1','all',luci,['dsh','luci-compat','luci-lib-taskd','luci-lib-linkeaseauth','linkease-app-entry','lsblk','zoneinfo-asia'],{'postrm':postrm},[]))
+    result.append(local_ipk.ipk(out,'luci-app-dsh','1.1.0-2','all',luci,['dsh','luci-compat','luci-lib-taskd','luci-lib-linkeaseauth','linkease-app-entry','lsblk','zoneinfo-asia'],{'postrm':postrm},[]))
     i18n=work/'i18n/stage';locale=i18n/'usr/lib/lua/luci/i18n';locale.mkdir(parents=True,exist_ok=True)
     subprocess.run([str(args.po2lmo.resolve()),str(ROOT/'apps/dsh/luci-app-dsh/po/zh-cn/dsh.po'),str(locale/'dsh.zh-cn.lmo')],check=True)
-    result.append(local_ipk.ipk(out,'luci-i18n-dsh-zh-cn','1.1.0-1','all',i18n,['luci-app-dsh'],{},[]))
+    result.append(local_ipk.ipk(out,'luci-i18n-dsh-zh-cn','1.1.0-2','all',i18n,['luci-app-dsh'],{},[]))
     install=work/'bwrap/installed';(install/'usr/bin').mkdir(parents=True,exist_ok=True);shutil.copyfile(args.bubblewrap,install/'usr/bin/bwrap')
     bwrap_recipe=ROOT/'apps/kaiplus/bubblewrap/Makefile'
     bstage=stage_recipe('bubblewrap',bwrap_recipe,work/'bwrap',{'PKG_INSTALL_DIR':install,'PKG_BUILD_DIR':args.bubblewrap_source.resolve()})

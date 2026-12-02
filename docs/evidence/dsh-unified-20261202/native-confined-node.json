@@ -1,0 +1,17 @@
+{
+  "before": {
+    "exit_code": 1,
+    "error": "OFFLINE: Storage must be writable and executable",
+    "entry": "shared SDK wrapper inside a read-only-root bwrap"
+  },
+  "after": {
+    "confined_node": true,
+    "nested_node": true,
+    "path_node": true,
+    "workspace_write": true,
+    "outside_write_denied": true,
+    "uid": 999
+  },
+  "shared_sdk_permissions_changed": false,
+  "sandbox_permissions_widened": false
+}

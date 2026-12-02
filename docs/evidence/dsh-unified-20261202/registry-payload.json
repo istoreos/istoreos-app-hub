@@ -1,0 +1,10 @@
+{
+  "host": "192.168.30.93",
+  "arch": "arm64",
+  "transport": "oci-registry",
+  "mirror": "https://registry.linkease.net:5443",
+  "docker_command_invoked": false,
+  "manifest": "sha256:d4308b10db9da5f5b55b1e3888663096435e8d580c3f43145265159b2f4e201c",
+  "archive_sha256": "656bb10119bffe5aeecc0e10ee161656a122bd9c4fbfb8aefc91e1c881620a71",
+  "verified": true
+}

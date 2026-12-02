@@ -1,0 +1,14 @@
+{
+  "host": "192.168.30.93",
+  "luci_launch": true,
+  "device_iframe_login": true,
+  "model_file_tools": true,
+  "model_completed": true,
+  "terminal_input": true,
+  "terminal_resize": {
+    "before": "43 69",
+    "after": "62 69"
+  },
+  "terminal_exit_sent": true,
+  "administrator_key_not_in_page": true
+}

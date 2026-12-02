@@ -1,0 +1,12 @@
+{
+  "architecture": "x86_64",
+  "environment": "own KVM OpenWrt fixture, 4 GiB",
+  "existing_release": "20261202140522-22277",
+  "confined_node": true,
+  "nested_node": true,
+  "path_node": true,
+  "workspace_write": true,
+  "outside_write_denied": true,
+  "uid": 32770,
+  "passed": true
+}

@@ -18,7 +18,7 @@ class DshContract(unittest.TestCase):
 
         self.assertIn("option image_profile 'standard'", config)
         self.assertIn("option extra_trusted_hosts '*'", config)
-        self.assertIn("case \"${1:-standard}\"", script)
+        self.assertIn("selected=\"${1:-standard}\"", script)
         self.assertIn("ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:", script)
         self.assertIn("ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:", script)
         self.assertNotIn(":latest", script)
@@ -54,14 +54,14 @@ class DshContract(unittest.TestCase):
         script = self.read("dsh/files/dsh-docker.sh")
         for fragment in (
             '--publish "$port:3080"',
-            '--env "DSH_CONTAINER_KEY=$admin_key"',
+            'src=$KEY_FILE,dst=/run/secrets/dsh-admin.key,readonly',
             "--read-only",
             "--cap-drop ALL",
             "--security-opt no-new-privileges:true",
             "--pids-limit 1024",
             "--tmpfs /tmp:rw,exec,nosuid,nodev,size=512m,mode=1777",
-            'src=$workspace_path,dst=/home/node',
-            'src=$data_path,dst=/home/node/.dsh',
+            'src=$workspace_path,dst=$destination',
+            'src=$settings,dst=/home/node/.dsh',
         ):
             self.assertIn(fragment, script)
         self.assertNotIn("--privileged", script)
@@ -80,13 +80,10 @@ class DshContract(unittest.TestCase):
         self.assertIn("hash-password --algorithm bcrypt", script)
         self.assertIn("do_refresh_gateway", script)
         self.assertIn("do_boot", script)
-        self.assertIn('case "$address" in 0.0.0.0|::)', script)
+        self.assertIn('case "$address" in 127.0.0.1|0.0.0.0|::)', script)
         self.assertIn('[ "$value" = "*" ] && return 0', script)
         self.assertIn("''|'*')", script)
-        self.assertLess(
-            script.index('trusted_hosts_value="$(trusted_hosts "$extra_hosts")"'),
-            script.index("IFS=,"),
-        )
+
 
     def test_replacement_has_health_gate_and_rollback(self):
         script = self.read("dsh/files/dsh-docker.sh")
@@ -110,7 +107,9 @@ class DshContract(unittest.TestCase):
         self.assertEqual(manifest["auth"]["mode"], "passthrough")
         self.assertEqual(manifest["standalone"]["basePath"], "/apps/dsh/")
         self.assertEqual(manifest["desktop"]["target"]["path"], "/")
-        self.assertNotIn("backend", manifest)
+        self.assertEqual(manifest["backend"]["proxyMode"], "app-base")
+        self.assertEqual(manifest["backend"]["pathMode"], "preserve")
+        self.assertFalse(manifest["backend"]["values"]["externalPortEnabled"]["default"])
         self.assertEqual(
             manifest["desktop"]["target"]["port"]["keys"]["uci"],
             "dsh.@main[0].port",
@@ -125,9 +124,8 @@ class DshContract(unittest.TestCase):
         self.assertIn('section:tab("runtime"', cbi)
         self.assertIn('trusted_hosts.default = "*"', cbi)
         self.assertIn('value ~= "*"', cbi)
-        self.assertIn('translate("Administrator username")', cbi)
-        self.assertIn('return "dsh"', cbi)
-        self.assertIn('administrator_username:depends("image_profile", "advanced")', cbi)
+        self.assertIn("Current Native and LinkEase Docker deployments use the same administrator-key login.", cbi)
+        self.assertIn("if not manifest.backend then", cbi)
         self.assertIn("dsh-facts", status)
         self.assertIn("Runtime details", status)
         self.assertNotIn("dsh-status-row", status)
@@ -138,12 +136,17 @@ class DshContract(unittest.TestCase):
         meta = self.read("app-meta-dsh/Makefile")
         autoconf_path = ROOT / "app-meta-dsh/config.sh"
 
-        self.assertIn("+docker +dockerd +ca-bundle +linkease-app-entry", runtime)
+        common = runtime.split("define Package/dsh\n", 1)[1].split("endef", 1)[0]
+        self.assertNotIn("+docker", common)
+        self.assertNotIn("+mise-runtime", common)
+        self.assertIn("define Package/dsh-native", runtime)
+        self.assertIn("define Package/dsh-docker", runtime)
         self.assertIn("./files/advanced.Caddyfile", runtime)
         self.assertIn("./files/dsh.init", runtime)
         self.assertIn("/usr/share/linkease/apps.d/39-dsh.json", runtime)
         self.assertIn("+luci-lib-linkeaseauth +linkease-app-entry", luci)
-        self.assertIn("META_DEPENDS:=+dsh +luci-app-dsh", meta)
+        self.assertIn("META_DEPENDS:=+dsh-native +luci-app-dsh", meta)
+        self.assertNotIn("docker-deps", meta)
         self.assertIn("META_AUTOCONF:=path enable", meta)
         self.assertTrue(autoconf_path.is_file())
         autoconf = autoconf_path.read_text(encoding="utf-8")

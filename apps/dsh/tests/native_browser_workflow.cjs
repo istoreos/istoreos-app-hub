@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require(process.env.DSH_TEST_PLAYWRIGHT);
-const host=process.argv[2],router='http://'+host+(process.env.DSH_TEST_ROUTER_PORT?':'+process.env.DSH_TEST_ROUTER_PORT:''),base='http://'+host+':'+(process.env.DSH_TEST_PORT||'13080');
+const host=process.argv[2],router='http://'+host+(process.env.DSH_TEST_ROUTER_PORT?':'+process.env.DSH_TEST_ROUTER_PORT:''),base=process.env.DSH_TEST_BASE||'http://'+host+':'+(process.env.DSH_TEST_PORT||'13080');
 const diagnostics=[],sensitive=[];
 function ssh(command){return execFileSync('ssh',['-p',process.env.DSH_TEST_SSH_PORT||'22','-o','BatchMode=yes','root@'+host,command],{encoding:'utf8'}).trim()}
 function rpc(method,value){const data=ssh('ubus call session '+method+" '"+JSON.stringify(value).replaceAll("'","'\\''")+"'");return data?JSON.parse(data):{}}
@@ -77,10 +77,16 @@ async function main(){
       assert(Date.now()<terminalDeadline,'Browser terminal input failed');await page.waitForTimeout(500);
     }
     const size=ssh('cat '+workspace+'/m4-browser-terminal-size.txt');
-    await page.setViewportSize({width:1600,height:1000});await page.waitForTimeout(1500);
-    await terminal.pressSequentially('stty size > m4-browser-terminal-size.txt');await terminal.press('Enter');
-    await page.waitForTimeout(1000);
-    const resized=ssh('cat '+workspace+'/m4-browser-terminal-size.txt');
+    let resized=size;
+    for(const height of [1000,600,1200]){
+      await page.setViewportSize({width:1600,height});await page.waitForTimeout(2000);
+      const after='m4-browser-terminal-size-'+crypto.randomBytes(4).toString('hex')+'.txt';
+      await terminal.pressSequentially('stty size > '+after);await terminal.press('Enter');
+      const deadline=Date.now()+10000;
+      do{await page.waitForTimeout(500);resized=ssh('cat '+workspace+'/'+after+' 2>/dev/null || true')}while(!resized&&Date.now()<deadline);
+      assert(resized,'Terminal resize probe did not complete');
+      if(resized!==size)break;
+    }
     assert.notEqual(resized,size,'Browser terminal did not resize');
     await terminal.pressSequentially('exit');await terminal.press('Enter');
     await page.waitForTimeout(1500);

@@ -40,16 +40,43 @@ machine_arch() {
 }
 
 resolve_profile() {
-	case "${1:-standard}" in
-		standard|'') printf '%s\n' "$STANDARD_IMAGE" ;;
-		advanced)
-			case "$(machine_arch)" in
-				amd64) printf '%s\n' "$ADVANCED_IMAGE_AMD64" ;;
-				arm64) printf '%s\n' "$ADVANCED_IMAGE_ARM64" ;;
-			esac
-			;;
-		*) fail "unsupported image profile: $1" ;;
-	esac
+	local selected arch reference digest qualified
+	selected="${1:-standard}"; arch="$(machine_arch)"
+	case "$selected" in standard|advanced) ;; *) fail "unsupported image profile: $selected";; esac
+	reference="$(jsonfilter -i /usr/share/dsh/docker-policy.json -e "@.artifacts.$selected.$arch.reference" 2>/dev/null || true)"
+	qualified="$(jsonfilter -i /usr/share/dsh/docker-policy.json -e "@.artifacts.$selected.$arch.qualified" 2>/dev/null || true)"
+	digest="${reference##*:}"
+	case "$digest" in *[!a-f0-9]*) digest=invalid;; esac
+	case "$reference:$qualified:${#digest}" in linkease/dsh@sha256:*:true:64) printf '%s\n' "$reference"; return;; esac
+	fail "No qualified LinkEase Docker image for $selected/$arch"; return 1
+
+}
+
+managed() {
+	[ "$(docker inspect --format '{{index .Config.Labels "io.linkease.dsh.interface"}}' "$CONTAINER_NAME" 2>/dev/null || true)" = apps-v1 ]
+}
+
+run_managed() {
+	local settings destination gateway peers
+	settings="$data_path"; destination=/home/node
+	if [ "$profile" = advanced ]; then settings="$advanced_data_path"; destination=/workspace; fi
+	peers="$(docker network inspect bridge --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')"
+	[ -n "$peers" ] || fail 'Default Docker bridge gateway unavailable'
+	docker run -d --name "$CONTAINER_NAME" --hostname dsh-workbench \
+		--label "io.istore.dsh.profile=$profile" --label "io.istore.dsh.image=$expected_image" \
+		--label io.linkease.dsh.interface=apps-v1 --restart unless-stopped --init \
+		--read-only --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add KILL \
+		--security-opt no-new-privileges:true --stop-timeout 20 --pids-limit 1024 --shm-size 1g \
+		--publish "$port:3080" \
+		--env "LINKEASE_DSH_TRUSTED_HOSTS=$(trusted_hosts "$extra_hosts")" \
+		--env "LINKEASE_DSH_PROXY_PEERS=$peers" --env "LINKEASE_DSH_COOKIE_PORT=$port" \
+		--env "LINKEASE_DSH_PUBLIC_URL=$(uci_get public_url)" \
+		--env DSH_HOME=/home/node/.dsh --env DSH_PERMISSION_MODE=workspace-write \
+		--env DSH_TELEMETRY_DISABLED=1 --env NODE_USE_ENV_PROXY=1 --env "TZ=$(timezone)" \
+		--tmpfs /tmp:rw,exec,nosuid,nodev,size=512m,mode=1777 \
+		--mount "type=bind,src=$workspace_path,dst=$destination" \
+		--mount "type=bind,src=$settings,dst=/home/node/.dsh" \
+		--mount "type=bind,src=$KEY_FILE,dst=/run/secrets/dsh-admin.key,readonly" "$image"
 }
 
 resolve_gateway_image() {
@@ -226,13 +253,20 @@ wait_advanced_gateway() {
 }
 
 pull_or_use_cached() {
+	local cached_tag expected_config arch selected
 	image_ref="$1"
 	PULLED_IMAGE_REF="$image_ref"
 	if docker image inspect "$image_ref" >/dev/null 2>&1; then
 		printf 'Using the already cached exact image: %s\n' "$image_ref" >&2
 		return 0
 	fi
+	cached_tag=""
 	case "$image_ref" in
+		linkease/dsh@sha256:*)
+			arch="$(machine_arch)"; selected="$(uci_get image_profile)"; selected="${selected:-standard}"
+			case "$selected" in standard|advanced) ;; *) return 1;; esac
+			expected_config="$(jsonfilter -i /usr/share/dsh/docker-policy.json -e "@.artifacts.$selected.$arch.config_id")"
+			cached_tag="$(jsonfilter -i /usr/share/dsh/docker-policy.json -e "@.artifacts.$selected.$arch.tag")";;
 		"$STANDARD_IMAGE")
 			case "$(machine_arch)" in amd64) expected_config="$STANDARD_CONFIG_AMD64";; arm64) expected_config="$STANDARD_CONFIG_ARM64";; esac;;
 		"$ADVANCED_IMAGE_AMD64") expected_config="$ADVANCED_CONFIG_AMD64" ;;
@@ -242,7 +276,7 @@ pull_or_use_cached() {
 		*) expected_config="" ;;
 	esac
 	if [ -n "$expected_config" ]; then
-		cached_tag="${image_ref%@sha256:*}"
+		cached_tag="${cached_tag:-${image_ref%@sha256:*}}"
 		actual_config="$(docker image inspect --format '{{.Id}}' "$cached_tag" 2>/dev/null || true)"
 		if [ "$actual_config" = "$expected_config" ]; then
 			PULLED_IMAGE_REF="$cached_tag"
@@ -282,82 +316,6 @@ prepare_previous() {
 	fi
 	disconnect_rollback "$ROLLBACK_NAME"
 	disconnect_rollback "$GATEWAY_ROLLBACK_NAME"
-}
-
-run_standard() {
-	admin_key="$(cat "$KEY_FILE")"
-	if ! docker run -d \
-		--name "$CONTAINER_NAME" \
-		--hostname dsh-workbench \
-		--label "io.istore.dsh.profile=standard" \
-		--label "io.istore.dsh.image=$expected_image" \
-		--restart unless-stopped \
-		--init \
-		--read-only \
-		--cap-drop ALL \
-		--security-opt no-new-privileges:true \
-		--stop-timeout 20 \
-		--pids-limit 1024 \
-		--publish "$port:3080" \
-		--env "DSH_HOME=/home/node/.dsh" \
-		--env "DSH_CONTAINER_KEY=$admin_key" \
-		--env "DSH_PERMISSION_MODE=danger-full-access" \
-		--env "DSH_TELEMETRY_DISABLED=1" \
-		--env "DSH_CONTAINER_TRUSTED_HOSTS=$(trusted_hosts "$extra_hosts")" \
-		--env "NODE_USE_ENV_PROXY=1" \
-		--env "TZ=$(timezone)" \
-		--tmpfs /tmp:rw,exec,nosuid,nodev,size=512m,mode=1777 \
-		--mount "type=bind,src=$workspace_path,dst=/home/node" \
-		--mount "type=bind,src=$data_path,dst=/home/node/.dsh" \
-		"$image"; then
-		unset admin_key
-		return 1
-	fi
-	unset admin_key
-	return 0
-}
-
-run_advanced_core() {
-	set -- web --patch /opt/deepseek-harness/web.cordis.patch.yml --no-open
-	trusted_hosts_value="$(trusted_hosts "$extra_hosts")"
-	previous_ifs="$IFS"
-	IFS=,
-	for trusted_host in $trusted_hosts_value; do
-		set -- "$@" --trusted-host "$trusted_host"
-	done
-	IFS="$previous_ifs"
-	unset trusted_hosts_value
-
-	docker run -d \
-		--name "$CONTAINER_NAME" \
-		--hostname dsh-workbench \
-		--network "$ADVANCED_NETWORK" \
-		--network-alias dsh \
-		--label "io.istore.dsh.profile=advanced" \
-		--label "io.istore.dsh.image=$expected_image" \
-		--restart unless-stopped \
-		--read-only \
-		--cap-drop ALL \
-		--security-opt no-new-privileges:true \
-		--stop-timeout 20 \
-		--pids-limit 512 \
-		--shm-size 1g \
-		--health-cmd "node -e \"Promise.all([fetch('http://127.0.0.1:3080/'),fetch('http://127.0.0.1:6080/vnc.html'),fetch('http://127.0.0.1:9222/json/version')]).then(([web,desktop,cdp])=>{if(web.status!==401||!desktop.ok||!cdp.ok)process.exit(1)}).catch(()=>process.exit(1))\"" \
-		--health-interval 15s \
-		--health-timeout 3s \
-		--health-start-period 20s \
-		--health-retries 4 \
-		--env "DSH_HOME=/home/node/.dsh" \
-		--env "DSH_DESKTOP_ENABLED=1" \
-		--env "DSH_BROWSER_USE_ENABLED=1" \
-		--env "DSH_DESKTOP_PUBLIC_PORT=$port" \
-		--env "DSH_TELEMETRY_DISABLED=1" \
-		--env "NODE_USE_ENV_PROXY=1" \
-		--env "TZ=$(timezone)" \
-		--tmpfs /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777 \
-		--mount "type=bind,src=$workspace_path,dst=/workspace" \
-		--mount "type=bind,src=$advanced_data_path,dst=/home/node/.dsh" \
-		"$image" "$@"
 }
 
 run_advanced_gateway() {
@@ -441,34 +399,18 @@ do_install() {
 	expected_image="$image"
 	pull_or_use_cached "$image" || fail "could not pull the selected DSH image and no verified cached copy exists"
 	image="$PULLED_IMAGE_REF"
-	if [ "$profile" = "advanced" ]; then
-		gateway_image="$(resolve_gateway_image)"
-		printf 'Pulling advanced gateway image: %s\n' "$gateway_image"
-		pull_or_use_cached "$gateway_image" || fail "could not pull the advanced gateway image and no verified cached copy exists"
-		gateway_image="$PULLED_IMAGE_REF"
-		ensure_advanced_network
-	fi
+
 
 	prepare_previous
 
-	if [ "$profile" = "advanced" ]; then
-		if ! run_advanced_core; then
-			restore_previous
-			fail "failed to create the advanced DSH container; previous deployment restored"
-		fi
-	else
-		if ! run_standard; then
-			restore_previous
-			fail "failed to create the standard DSH container; previous deployment restored"
-		fi
-	fi
+	if ! run_managed; then restore_previous; fail 'Failed to create LinkEase DSH; previous deployment restored'; fi
 
 	if ! wait_healthy "$CONTAINER_NAME"; then
 		restore_previous
 		fail "DSH health check failed; previous deployment restored (startup logs are not copied because they may contain a launch token)"
 	fi
 
-	if [ "$profile" = "advanced" ]; then
+	if [ "$profile" = "advanced" ] && ! managed; then
 		if ! prepare_gateway_credentials \
 			|| ! run_advanced_gateway || ! wait_advanced_gateway "$port"; then
 			unset launch_token password_hash
@@ -487,7 +429,7 @@ do_install() {
 		rm -f "$legacy_index"
 		rmdir "$data_path/.istoreos" 2>/dev/null || true
 	fi
-	printf 'DSH is healthy on the dedicated authenticated port.\n'
+	printf 'DSH is healthy at /apps/dsh/.\n'
 }
 
 published_bindings() {
@@ -502,7 +444,7 @@ do_profile() {
 
 do_port() {
 	profile="$(do_profile)"
-	if [ "$profile" = "advanced" ]; then
+	if [ "$profile" = "advanced" ] && ! managed; then
 		bindings="$(published_bindings "$GATEWAY_NAME" 13080)" || return 1
 	else
 		bindings="$(published_bindings "$CONTAINER_NAME" 3080)" || return 1
@@ -511,7 +453,7 @@ do_port() {
 	while read -r address candidate extra; do
 		[ -n "$address$candidate$extra" ] || continue
 		[ -z "$extra" ] || return 1
-		case "$address" in 0.0.0.0|::) ;; *) return 1 ;; esac
+		case "$address" in 127.0.0.1|0.0.0.0|::) ;; *) return 1 ;; esac
 		validate_port "$candidate" || return 1
 		[ -z "$port" ] || [ "$port" = "$candidate" ] || return 1
 		port="$candidate"
@@ -523,7 +465,7 @@ EOF
 
 do_address() {
 	profile="$(do_profile)"
-	if [ "$profile" = "advanced" ]; then
+	if [ "$profile" = "advanced" ] && ! managed; then
 		bindings="$(published_bindings "$GATEWAY_NAME" 13080)" || return 1
 	else
 		bindings="$(published_bindings "$CONTAINER_NAME" 3080)" || return 1
@@ -533,7 +475,7 @@ do_address() {
 
 do_status() {
 	state="$(docker inspect --format '{{.State.Status}}' "$CONTAINER_NAME" 2>/dev/null || true)"
-	if [ "$(do_profile)" = "advanced" ] && [ "$state" = "running" ]; then
+	if [ "$(do_profile)" = "advanced" ] && ! managed && [ "$state" = "running" ]; then
 		gateway_state="$(docker inspect --format '{{.State.Status}}' "$GATEWAY_NAME" 2>/dev/null || true)"
 		[ "$gateway_state" = "running" ] || state="degraded"
 	fi
@@ -542,7 +484,7 @@ do_status() {
 
 do_health() {
 	core_health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$CONTAINER_NAME" 2>/dev/null || true)"
-	if [ "$(do_profile)" != "advanced" ]; then
+	if managed || [ "$(do_profile)" != "advanced" ]; then
 		[ -z "$core_health" ] || printf '%s\n' "$core_health"
 		return
 	fi
@@ -570,6 +512,7 @@ do_launch_token() {
 
 do_refresh_gateway() {
 	command -v docker >/dev/null 2>&1 || fail "docker is not installed"
+	if managed; then docker restart "$CONTAINER_NAME" >/dev/null; wait_healthy "$CONTAINER_NAME"; return; fi
 	[ "$(do_profile)" = "advanced" ] || return 0
 	[ "$(docker inspect --format '{{.State.Status}}' "$CONTAINER_NAME" 2>/dev/null || true)" = "running" ] || fail "advanced DSH core is not running"
 	wait_healthy "$CONTAINER_NAME" || fail "advanced DSH core is not healthy"
@@ -610,6 +553,7 @@ do_boot() {
 	count=0
 	while [ "$count" -lt 120 ]; do
 		if docker info >/dev/null 2>&1 && container_exists "$CONTAINER_NAME"; then
+			if managed; then wait_healthy "$CONTAINER_NAME"; return; fi
 			if [ "$(do_profile)" = "advanced" ]; then
 				core_health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$CONTAINER_NAME" 2>/dev/null || true)"
 				if [ "$core_health" = "healthy" ]; then
@@ -628,7 +572,7 @@ do_boot() {
 
 do_start() {
 	docker start "$CONTAINER_NAME"
-	if [ "$(do_profile)" = "advanced" ]; then
+	if [ "$(do_profile)" = "advanced" ] && ! managed; then
 		wait_healthy "$CONTAINER_NAME" || fail "advanced DSH core did not become healthy"
 		do_refresh_gateway
 	fi

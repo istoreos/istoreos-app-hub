@@ -1,0 +1,16 @@
+{
+  "standard": {
+    "dsh": "0.2.2-rc.5",
+    "base": {
+      "amd64": "ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705",
+      "arm64": "ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705"
+    }
+  },
+  "advanced": {
+    "dsh": "0.2.3-alpha.2",
+    "base": {
+      "amd64": "ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7d2ff641998577439b5b662db3d048ea3e60cd86441b91c3cc2d74ab9fcf72f7",
+      "arm64": "ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79"
+    }
+  }
+}

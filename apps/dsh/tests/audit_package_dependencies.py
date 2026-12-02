@@ -43,4 +43,6 @@ commands=[]
 for index,(_,_,installed,operator,required) in enumerate(constraints):
     commands.append('opkg compare-versions '+shlex.quote(installed)+' '+shlex.quote(operator)+' '+shlex.quote(required)+' || { echo constraint-'+str(index)+'-failed; exit 1; }')
 if commands:subprocess.run(ssh+['sh -s'],input='\n'.join(commands)+'\n',text=True,check=True)
-print(json.dumps({'host':host,'packages_checked':len(seen),'version_constraints_checked':len(constraints),'missing':[],'passed':True}))
+docker=sorted(seen.intersection({'docker','dockerd','docker-deps'}))
+if os.environ.get('DSH_TEST_FORBID_DOCKER')=='1':assert not docker,'Native dependency closure still requires Docker'
+print(json.dumps({'host':host,'packages_checked':len(seen),'version_constraints_checked':len(constraints),'docker_dependencies':docker,'missing':[],'passed':True}))

@@ -1,0 +1,61 @@
+{
+  "profile": "standard",
+  "arch": "amd64",
+  "tag": "linkease/dsh:0.2.2-rc.5-standard-r20261202-04-amd64",
+  "base": "ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705",
+  "context_sha256": "4a1201cf124102715666546586120c22832755892ae8b72fa9d8ba5cb2a1e9c0",
+  "published_candidate": true,
+  "metadata": {
+    "buildx.build.provenance": {
+      "builder": {
+        "id": ""
+      },
+      "buildType": "https://mobyproject.org/buildkit@v1",
+      "materials": [
+        {
+          "uri": "pkg:docker/ghcr.io/omdsh-dev/dsh-container@0.2.1-rc.2?digest=sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705&platform=linux%2Famd64",
+          "digest": {
+            "sha256": "a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705"
+          }
+        }
+      ],
+      "invocation": {
+        "configSource": {
+          "entryPoint": "Dockerfile"
+        },
+        "parameters": {
+          "frontend": "dockerfile.v0",
+          "args": {
+            "build-arg:BASE_IMAGE": "ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705",
+            "build-arg:PROFILE": "standard",
+            "build-arg:UPSTREAM_REFERENCE": "ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2@sha256:a447bbfcafce5d05d1e9cc861c9170bb6907ef1e31ed53a40c588bd6e77d5705"
+          },
+          "locals": [
+            {
+              "name": "context"
+            },
+            {
+              "name": "dockerfile"
+            }
+          ]
+        },
+        "environment": {
+          "platform": "linux/amd64"
+        }
+      }
+    },
+    "buildx.build.ref": "hermes-multiarch/hermes-multiarch0/r3yrus2snf2huln2nvas7xft1",
+    "containerimage.config.digest": "sha256:2961e8a311bbb6397db8f7fab1da90efa13620deda59cf444cf1dcb00a353a27",
+    "containerimage.descriptor": {
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "digest": "sha256:fa9993cf481ac18e14a7dee34bb1e8c3d15a549ce367d20756cdc563cb072d72",
+      "size": 4231,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    "containerimage.digest": "sha256:fa9993cf481ac18e14a7dee34bb1e8c3d15a549ce367d20756cdc563cb072d72",
+    "image.name": "linkease/dsh:0.2.2-rc.5-standard-r20261202-04-amd64"
+  }
+}

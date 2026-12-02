@@ -1,0 +1,18 @@
+{
+  "host": "192.168.30.93",
+  "backend": "native",
+  "enabled": true,
+  "health": "healthy",
+  "shared_url": "http://192.168.30.93/apps/dsh/",
+  "direct_port_compatible": true,
+  "administrator_key_preserved": true,
+  "permanent_kaiplus_credential_preserved": true,
+  "current_release_pointer_preserved": true,
+  "data_workspace_inodes_preserved": true,
+  "temporary_credentials_and_fixture_data_removed": true,
+  "temporary_containers_removed": true,
+  "temporary_proxies_tunnels_removed": true,
+  "own_kvm_powered_off": true,
+  "private_values_found_in_task_files": 0,
+  "passed": true
+}

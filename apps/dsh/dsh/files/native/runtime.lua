@@ -258,12 +258,31 @@ local function artifact(arch)
   for _,k in ipairs({'wire_bytes','archive_bytes','unpacked_bytes'})do need(type(a[k])=='number'and a[k]>0 and a[k]<8*1024^3 and a[k]%1==0,'Invalid payload size')end
   print(s.json.stringify(a))
 end
+local function child_launch(ref)
+  need(n.getuid()==0,'Administrator required to render fixed child launcher')
+  local b=inspect(ref)
+  local release=need(fs.realpath(ref),'Missing binding'):match('^(.*)/runtime.json$')
+  need(release,'Invalid release binding')
+  local sdk=b.storage_root..'/environments/'..b.instance
+  local library=b.storage_root..'/libraries/'..b.library
+  local function quote(value)return "'"..value:gsub("'","'\\''").."'"end
+  local command='exec '..quote(library..'/ld.so')..' --library-path '..quote(library)..' '..quote(sdk..'/bin/node.real')..' --require '..quote(release..'/node-child.cjs')
+  local script='#!/bin/sh\nset -eu\n'..command..' "$@"\n'
+  s.write(release..'/node-launch',script,493)
+  s.mkdir(release..'/bin',493)
+  s.write(release..'/bin/node',script,493)
+  for _,tool in ipairs({'npm','npx'})do
+    s.write(release..'/bin/'..tool,'#!/bin/sh\nset -eu\n'..command..' '..quote(sdk..'/lib/node_modules/npm/bin/'..tool..'-cli.js')..' "$@"\n',493)
+  end
+  s.write(release..'/node-child.cjs',need(s.read(share..'/node-child.cjs'),'Missing child bootstrap'),420)
+end
 local function main()
   if arg[1]=='preflight'then preflight(arg[2])
   elseif arg[1]=='ensure'then ensure(arg[2],arg[3])
   elseif arg[1]=='inspect'then print(s.json.stringify(inspect(arg[2])))
   elseif arg[1]=='cancel'then cancel(arg[2])
   elseif arg[1]=='artifact'then artifact(arg[2])
+  elseif arg[1]=='child-launch'then child_launch(arg[2])
   elseif arg[1]=='workspace'then print(workspace(arg[2],arg[3]))
   elseif arg[1]=='gateway'then gateway(arg[2],arg[3],arg[4],arg[5],arg[6])
   elseif arg[1]=='reap'then reap(arg[2]=='core')

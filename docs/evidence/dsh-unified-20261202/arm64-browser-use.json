@@ -1,0 +1,13 @@
+{
+  "real_model": true,
+  "provider": "official Playwright MCP",
+  "mode": "attach",
+  "cdp": "127.0.0.1:9222",
+  "browser_navigated_to_fixture": true,
+  "real_page_heading": "DSH_BROWSER_USE_VERIFIED",
+  "headed_browser_title": "DSH Unified Browser",
+  "fixture_server_loopback_only": true,
+  "novnc_loopback": true,
+  "cdp_loopback": true,
+  "core_loopback": true
+}

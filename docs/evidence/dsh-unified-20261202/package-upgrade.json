@@ -1,0 +1,21 @@
+{
+  "host": "192.168.30.93",
+  "before": "dsh 0.2.1-5 / LuCI 1.1.0-1",
+  "after": "dsh/dsh-native/dsh-docker 0.2.1-6 / LuCI+i18n 1.1.0-2",
+  "source_files_matched": 28,
+  "maintainer_hooks_matched": 2,
+  "installed_files_matched": 26,
+  "native_dependency_closure_packages": 95,
+  "version_constraints_checked": 5,
+  "docker_dependencies": [],
+  "administrator_key_preserved": true,
+  "permanent_kaiplus_credential_preserved": true,
+  "current_pointer_preserved": true,
+  "data_workspace_inodes_preserved": true,
+  "failed_switch": {
+    "injected": "invalid Docker profile",
+    "command_failed": true,
+    "native_service_automatically_recovered": true
+  },
+  "passed": true
+}

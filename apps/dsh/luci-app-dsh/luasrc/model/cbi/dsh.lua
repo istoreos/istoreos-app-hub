@@ -29,6 +29,7 @@ function backend.cfgvalue(self, sid)
 	return self.map.uci:get("dsh", sid, "target_backend") or self.map.uci:get("dsh", sid, "backend") or "docker"
 end
 backend.description = translate("Install/Upgrade or Restart applies this selection. A failed switch restores the previous backend. Native and Docker keep separate settings and sessions and share the selected workspace.")
+backend.description = backend.description .. " " .. translate("Native requires dsh-native; Docker requires dsh-docker. Install the selected runtime package before applying.")
 
 local profile = section:taboption("runtime", ListValue, "image_profile", translate("Runtime profile"))
 profile:depends("target_backend", "docker")
@@ -41,7 +42,7 @@ profile.description = translate("Standard is smaller and remains recommended. Br
 local port = section:taboption("access", Value, "port", translate("Web port"))
 port.rmempty = false
 port.default = "13080"
-port.description = translate("DSH listens on this port on all interfaces. Firewall access remains under user control.")
+port.description = translate("Open DSH through /apps/dsh/. Native also retains direct-port access for compatibility.")
 function port.validate(self, value)
 	local number = tonumber(value)
 	if not number or number % 1 ~= 0 or number < 1024 or number > 65535 then
@@ -50,17 +51,17 @@ function port.validate(self, value)
 	return tostring(number)
 end
 
-local administrator_username = section:taboption("access", DummyValue, "_administrator_username", translate("Administrator username"))
-administrator_username:depends("image_profile", "advanced")
-administrator_username.description = translate("Fixed sign-in username for the browser-enhanced gateway.")
-function administrator_username.cfgvalue()
-	return "dsh"
+local manifest = require("luci.jsonc").parse(fs.readfile("/usr/share/dsh/dsh-plugin.json") or "{}") or {}
+if not manifest.backend then
+	local username = section:taboption("access", DummyValue, "_administrator_username", translate("Legacy sign-in username"))
+	function username.cfgvalue() return "dsh" end
+	username.description = translate("This installed image retains its previous login. Upgrade the image to use the shared path and administrator-key form.")
 end
 
 local administrator_key = section:taboption("access", Value, "_administrator_key", translate("Administrator key"))
 administrator_key.password = true
 administrator_key.rmempty = true
-administrator_key.description = translate("Leave blank to keep the current key. Native signs in with this key; Docker uses username dsh. A new key takes effect after Install/Upgrade or Restart and is never displayed again.")
+administrator_key.description = translate("Current Native and LinkEase Docker deployments use the same administrator-key login. Leave blank to keep the current key. A new key takes effect after Install/Upgrade or Restart and is never displayed again.")
 function administrator_key.cfgvalue()
 	return ""
 end
@@ -123,7 +124,19 @@ source.rmempty = false
 source.default = "oci"
 source:value("oci", translate("Prebuilt dependencies — recommended"))
 source:value("npm-ci", translate("Install dependencies locally — more memory required"))
-source.description = translate("Prebuilt dependencies use Docker download acceleration and run directly on the device after extraction. Local installation uses npm ci. There is no automatic fallback between these choices.")
+source.description = translate("Prebuilt dependencies download verified data from Docker Hub or the configured registry mirror without a Docker daemon. Local installation uses npm ci. There is no automatic fallback between these choices.")
+
+local public_url = section:taboption("access", Value, "public_url", translate("Public URL (optional)"))
+public_url.rmempty = true
+public_url.placeholder = "http://router.lan/apps/dsh/"
+public_url.description = translate("Advertise this address to the Agent. Leave blank when accessing through different device addresses. This does not change trusted hosts or authentication.")
+function public_url.validate(self, value)
+	if value == nil or value == "" then return "" end
+	if not value:match("^https?://[%w%.:%[%]%-]+/apps/dsh/$") then
+		return nil, translate("Use an HTTP or HTTPS address ending in /apps/dsh/.")
+	end
+	return value
+end
 
 local workspace_path = section:taboption("storage", Value, "workspace_path", translate("Workspace directory") .. "<b>*</b>")
 workspace_path.rmempty = false

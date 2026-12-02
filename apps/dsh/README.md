@@ -1,111 +1,98 @@
 # DSH for iStoreOS
 
-This application runs Standard DeepSeek Harness directly on iStoreOS, or uses
-the existing Standard and Browser Enhanced Docker profiles. Fresh installations
-select Native; upgrades of existing Docker configurations keep Docker, their
-selected profile and storage paths. The workbench uses a dedicated port. The
-`/apps/dsh/` route is only a request-host-aware launcher; it never proxies or
-rewrites DSH HTML, assets, manifests, APIs or WebSockets.
+One management page supports Standard Native, Standard Docker and Browser Enhanced
+Docker. Fresh installations select Native. Existing Docker settings, data paths
+and administrator keys are preserved.
 
-## Runtime profiles
+## Runtime packages and images
 
-The configuration stores a stable profile ID instead of an arbitrary image
-name. The runtime owns the mapping from profile to reviewed image, ports and
-security settings.
+- `dsh` owns management, registration and backend adapters. It has no Docker or
+  language-runtime dependency.
+- `dsh-native` installs the shared Node runtime, sandbox and Native dependencies.
+  The software-center default selects this package.
+- `dsh-docker` installs Docker dependencies when the container backend is wanted.
+  Existing installed Docker dependencies are not removed during upgrade.
 
-| Profile | Status | Image | Capabilities |
-| --- | --- | --- | --- |
-| `standard` | supported | `ghcr.io/omdsh-dev/dsh-container:0.2.1-rc.2` pinned by manifest digest | DSH Web, tools, sessions and plugins |
-| `advanced` | experimental | `ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1` pinned per architecture | Visible Chromium/noVNC, Playwright Browser Use and human takeover |
+The shared adapter files stay with `dsh` to preserve installed legacy containers
+across a package upgrade. Separating dependency packages does not copy adapters.
 
-`advanced` allocates a 1 GiB `/dev/shm`, a 512 MiB temporary filesystem and a
-separate protected gateway. Its compressed image is about 1.08 GiB and expands
-to several GiB in Docker storage. `standard` remains the default Docker profile.
-The split Docker Browser Worker architecture is deferred.
+| Backend/profile | DSH | Distribution |
+| --- | --- | --- |
+| Native Standard | 0.2.2-rc.5 | verified `linkease/dsh-native-deps` data payload or local npm ci |
+| Docker Standard | 0.2.2-rc.5 | derived `linkease/dsh`, based on the reviewed omdsh image |
+| Docker Browser Enhanced | 0.2.3-alpha.2 | derived `linkease/dsh`, retaining runzhliu Chromium and Browser Use |
 
-## Access and authentication
+`tools/docker/upstream.json` pins the upstream bases. `dsh/files/docker-policy.json`
+pins qualified LinkEase manifests per profile/architecture. Build inputs and
+publisher are in `tools/docker/`; immutable candidate tags do not qualify an
+image by themselves. Both amd64 and arm64 are required. The separate Browser
+Worker architecture remains deferred.
 
-- The selected profile publishes one configured port on all host interfaces,
-  matching the usual iStoreOS Docker-plugin convention. Firewall and interface
-  access remain user policy.
-- A fixed administrator key is mandatory for both profiles. The runtime generates
-  an initial key at `/etc/dsh/admin.key`, owned by root with mode `0600`.
-- LuCI can replace the key without reading it back. Restart recreates the
-  container so port and key changes take effect transactionally.
-- Browser enhanced keeps DSH `3080`, noVNC `6080` and Chromium CDP `9222`
-  inside a dedicated Docker network. Only its same-origin gateway is published.
-  The gateway asks DSH to validate the authority-bound browser session before
-  forwarding any `/novnc-*` asset or WebSocket.
-- Browser enhanced has no upstream administrator-key option, so its gateway adds
-  fixed-key authentication. Sign in as `dsh`; after successful gateway authentication,
-  the gateway exchanges the current per-process launch token internally and never
-  exposes it in the browser URL, UCI, status output or test logs.
-- The dedicated port currently uses plain HTTP, so the key and session are not
-  encrypted on the network. Interface exposure remains a user firewall/TLS policy.
-- On router boot, the `dsh` init service waits for Docker and refreshes only the
-  enhanced gateway so it receives the new DSH process token; the core data and
-  workspace containers are not reset by this refresh.
-- `/apps/dsh/` returns a temporary redirect to
-  `http://<current-request-host>:<configured-port>/`. Both profiles then display
-  their administrator-key authentication flow.
-- The administrator key is not stored in UCI, shown in status output or copied into test logs.
-- `extra_trusted_hosts=*` is the default iStoreOS automatic mode. It expands to
-  the device's current IPv4 addresses and router hostname; the raw wildcard is
-  not passed to DSH because the upstream relay accepts only exact authorities.
-  Replace `*` with exact comma-separated names when using custom DNS.
+## Shared access contract
 
-Because DSH stays at origin root, upstream paths such as `/auth-bootstrap.js`,
-`/manifest.webmanifest`, `/api/...` and WebSockets work unchanged. There is no
-patched `index.html` or compatibility bind mount.
+All current backends open `/apps/dsh/` and use the same administrator-key form.
+The one owning manifest declares an app-base proxy; the shared Apps entry
+preserves paths, and the DSH gateway removes the mount without losing trailing
+slashes. Static assets, plugin resources, RPC and WebSockets use the upstream
+relative-path mechanisms. No DSH HTML or compiled frontend rewrite is needed.
+The enhanced desktop plugin has two explicit adaptations: its state request and
+noVNC URL resolve against the document base rather than the site root/another port.
 
-## Container boundaries
+The gateway validates Host, Origin, CSRF and session cookies. Forwarded public
+origin/prefix is accepted only from loopback or the configured Docker bridge
+peer. Mounted and direct logins have separate cookie names/scopes; multi-tab
+forms reuse their signed nonce. Launch tokens stay inside the gateway/core
+exchange and never enter browser URLs or application logs.
 
-- The container is non-root, read-only, drops all capabilities, enables
-  `no-new-privileges` and does not receive the Docker socket.
-- DSH runs in `danger-full-access` mode inside the container. Host access is
-  limited to the two selected bind mounts.
-- Standard's container relay and the enhanced gateway perform their respective
-  DSH browser-session exchanges only after administrator-key authentication.
+`public_url` optionally advertises an `/apps/dsh/` HTTP(S) URL to the Agent using
+upstream `publicUrl`; it grants no trust and performs no routing. Leave it empty
+when the device is reached through multiple addresses. Automatic trusted hosts
+expand to device addresses and router hostname; custom DNS names must be explicit.
 
-## Persistent data
+Both backends retain their authenticated direct root port for compatibility
+with existing bookmarks and older management pages; the default entry is the
+shared route. Chromium CDP and noVNC remain on container loopback, and noVNC assets and
+WebSockets require the same gateway session as the workbench. The enhanced
+profile retains a 1 GiB shared-memory area and needs several GiB of Docker disk.
 
-The selected base paths produce three persistent host directories:
+A package-only upgrade never downloads an image. `entry.lua` keeps legacy
+third-party Docker containers on their previous direct-port registration until
+an explicit image upgrade succeeds, then reconciles the same manifest to the
+shared route. Legacy Caddy support exists only for those installed deployments.
 
-- `data_path` -> `/home/node/.dsh` in standard: credentials, settings, sessions and plugins;
-- `${data_path}-advanced` -> `/home/node/.dsh` in browser enhanced: isolated
-  advanced state so an alpha upgrade cannot make standard rollback unsafe;
-- `workspace_path` -> `/home/node` in standard or `/workspace` in browser
-  enhanced: files the Agent may read and modify, intentionally shared.
+The administrator key remains `/etc/dsh/admin.key`, root-owned `0600`, and is
+never stored in UCI or read back by LuCI. New containers receive a read-only key
+mount rather than a plaintext key environment variable. The root supervisor
+uses SETUID/SETGID/CHOWN for bootstrap and KILL to stop its child process groups;
+gateway request handlers,
+DSH and browsers run as UID 1000. The root filesystem is read-only and no Docker
+socket is mounted. DSH uses workspace-write permission policy by default.
 
-Docker uses UID/GID 1000. The common backend manager changes the selected
-workspace ownership to 1000 for Docker or the dedicated `dsh` user for Native.
-Select a dedicated workspace: switching intentionally changes its ownership.
-Symlinks are not followed during this adjustment. Native and both Docker
-profiles keep separate settings/session directories; no automatic settings or
-credential migration is performed. Removing the deployment retains user data.
+## Persistent state and replacement
 
-## Replacement and rollback
+Native, Standard Docker and Enhanced Docker keep separate settings/sessions:
+Docker `data_path` mounts at `/home/node/.dsh`, enhanced uses its `-advanced`
+sibling, and Native keeps its versioned release/data layout. Docker preserves the
+upstream workspace mount (`/home/node` or `/workspace`). The selected host
+workspace can be shared; switching adjusts its ownership without following child
+symlinks. No automatic credential/session migration between backends is performed.
 
-Install, repair, restart and upgrade use the same transaction:
-
-1. validate the profile, port, administrator key and storage paths;
-2. pull the pinned image reference;
-3. stop and rename the current core and optional gateway containers;
-4. disconnect rollback containers from the private enhanced network;
-5. create the authenticated replacement with persistent mounts;
-6. verify DSH, Chromium, noVNC, CDP and the public authentication boundary;
-7. remove the old deployment only after the replacement is healthy.
-
-If creation or health checking fails, the replacement is removed and the
-previous container is restored and started.
+The common backend manager serializes switches, records durable recovery state,
+and restores the previous configuration/service after failure. Docker replacement
+pulls the pinned image, stops/renames the previous deployment, creates the
+replacement and removes the old container only after its health gate. Failed
+creation/health restores the previous container. Native additionally snapshots
+its data/workspace with program rollback. Removal preserves user data and SDKs.
 
 ## Native installation and management
 
 Configure Runtime Environments storage, then select Native, its data directory
 and workspace in LuCI. Install/Upgrade prepares and starts Native. The status panel
-and desktop launcher use the same authenticated dedicated port. The Native
+and desktop launcher use the same authenticated `/apps/dsh/` entry. The Native
 rollback button restores the previous program and its matching data/workspace
 snapshot; newer data remains in the backup directory.
+
+Native renders a root-owned Node child launcher from its inspected fixed SDK binding. Confined PTC workers execute that immutable SDK directly, without re-entering SDK management or requiring a writable SDK mount. Shared SDKs and the rest of the filesystem remain read-only in the sandbox.
 
 Native runs as the exclusive unprivileged `dsh` user. Its official DSH Web core
 listens only on loopback. A separate gateway checks the administrator key,
@@ -116,15 +103,16 @@ port uses HTTP; configure firewall/TLS according to the intended network.
 
 procd starts both processes, respawns failures and reaps the dedicated user's
 remaining subprocesses on stop/restart. Prepared installations restart offline
-without npm or a Docker download. Docker is required only for the `oci`
-preparation source; it does not host the running Native application.
+without npm or a download. Neither Native installation source requires a Docker daemon.
 
 Native preparation supports two explicit `native_install_source` values:
 
 | Source | Preparation | Requirement |
 | --- | --- | --- |
-| `oci` (default) | Pull the pinned `linkease/dsh-native-deps` payload through the device's existing Docker mirror, copy its archive from a never-started carrier, verify and reconstruct the candidate tree | Docker is available during preparation; kspeeder can accelerate the normal pull |
+| `oci` (default) | Read the pinned `linkease/dsh-native-deps` manifest/config/layers through the configured registry mirror, verify every digest, read the exact payload member and reconstruct the candidate tree | Node SDK and GNU tar; no daemon or container is created |
 | `npm-ci` | Install the same production lock on the device using the fixed shared Node SDK | Enough available memory for npm; no Docker calls in this preparation branch |
+
+The registry defaults to the existing Docker mirror (including KSpeeder), or Docker Hub when none is configured. `native_registry` can select an explicit HTTPS registry/local HTTP mirror. The installed digest/size policy remains authoritative for every transport.
 
 Both paths use DSH `0.2.2-rc.5`, Node `24.22.1`, npm `11.19.1` and pnpm
 `10.15.1`. Shared Node/glibc is managed by mise-runtime; it is not copied from
@@ -189,8 +177,11 @@ mutable tag during installation.
 
 ## Qualification artifacts
 
-Milestone plans and device evidence are under `docs/plans/dsh-native-*` and
-`docs/evidence/dsh-native-*`. `tools/build-test-packages.py` stages the owning
+Milestone plans and device evidence are under `docs/plans/dsh-native-*`,
+`docs/evidence/dsh-native-*` and `docs/evidence/dsh-unified-20261202/`.
+The unified release publishes `linkease/dsh:0.2.2-rc.5-standard-r20261202-04`
+and `linkease/dsh:0.2.3-alpha.2-advanced-r20261202-04`, each for Linux amd64/arm64.
+The installed policy uses per-platform immutable digests, not tag lookup. `tools/build-test-packages.py` stages the owning
 package recipes and exact maintainer hooks into candidate IPKs. Its lower-version
 upgrade fixture is explicitly synthetic, not a claimed historical Native
 release. These candidates are not formal SDK builds, APK releases or published

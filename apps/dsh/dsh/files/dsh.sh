@@ -16,6 +16,11 @@ active() {
 	else case "$("$DOCKER" status 2>/dev/null || true)" in running|degraded) return 0;; *) return 1;; esac; fi
 }
 healthy() { if [ "$1" = native ]; then "$NATIVE" health >/dev/null 2>&1; else [ "$("$DOCKER" health 2>/dev/null)" = healthy ]; fi; }
+entry() {
+	local mode=apps
+	if [ "$(backend)" = docker ] && [ "$(docker inspect --format '{{index .Config.Labels "io.linkease.dsh.interface"}}' dsh 2>/dev/null || true)" != apps-v1 ]; then mode=legacy; fi
+	/usr/bin/lua /usr/share/dsh/entry.lua "$mode"
+}
 lock() {
 	[ "$(id -u)" = 0 ] || exit 1
 	[ ! -L /var/lock/dsh-backend.lock ] || exit 1
@@ -87,6 +92,7 @@ recover() {
 		healthy "$old" || return 1
 	fi
 	save_config || return 1
+	entry || return 1
 	rm -rf "$TXN"; sync
 }
 finish() { local rc=$?; trap - EXIT HUP INT TERM; if [ "$rc" != 0 ]; then recover || rc=1; fi; exit "$rc"; }
@@ -94,6 +100,11 @@ transition() {
 	local operation destination old other was
 	operation="$1"; destination="$2"; old="$(backend)"
 	lock; recover
+	if [ "$destination" = native ]; then
+		[ -x /usr/sbin/mise-runtime ] && command -v bwrap >/dev/null 2>&1 || { echo 'Install dsh-native before selecting Native' >&2; return 1; }
+	else
+		command -v docker >/dev/null 2>&1 || { echo 'Install dsh-docker before selecting Docker' >&2; return 1; }
+	fi
 	old="$(backend)"; was=0; active "$old" && was=1
 	[ ! -e "$TXN" ] || return 1
 	local pending="$STATE/.backend-transaction.$$"
@@ -121,6 +132,7 @@ transition() {
 	local i=0; while ! healthy "$destination" && [ "$i" -lt 90 ]; do sleep 1; i=$((i+1)); done
 	healthy "$destination" || return 1
 	save_backend "$destination"; save_config
+	entry
 	printf '1\n' >"$TXN/committed"; sync; rm -rf "$TXN"
 	trap - EXIT HUP INT TERM
 	echo "active:$destination"
@@ -137,13 +149,15 @@ case "$action" in
 			[ "$(get native_enabled)" = 1 ] || exit 0
 			[ ! -d "$base/transaction" ] || "$NATIVE" recover
 			"$NATIVE" start 8>&-
-		else "$DOCKER" boot 8>&-; fi;;
+		else "$DOCKER" boot 8>&-; fi
+		entry;;
 	stop) lock; recover; "$(adapter "$(backend)")" stop 8>&-; uci set 'dsh.@main[0].native_enabled=0'; uci commit dsh; save_config;;
 	rm|remove)
 		lock; recover; "$NATIVE" stop >/dev/null 2>&1
 		base="$(get native_base_dir)"; [ -z "$base" ] || [ ! -f "$base/.dsh-native" ] || "$NATIVE" remove 8>&-
 		"$DOCKER" rm 8>&-; uci set 'dsh.@main[0].native_enabled=0'; uci commit dsh; save_config;;
 	backend) backend;;
+	entry) entry;;
 	status) "$(adapter "$(backend)")" status;;
 	health) if healthy "$(backend)"; then echo healthy; else echo unhealthy; exit 1; fi;;
 	port) if [ "$(backend)" = native ]; then value="$(get port)"; echo "${value:-13080}"; else "$DOCKER" port; fi;;

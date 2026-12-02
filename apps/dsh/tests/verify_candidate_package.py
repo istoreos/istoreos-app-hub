@@ -16,7 +16,9 @@ for source in (ROOT/'apps/dsh/dsh/files').iterdir():
 for source in (ROOT/'apps/dsh/luci-app-dsh/luasrc').rglob('*'):
     if source.is_file():mapping['usr/lib/lua/luci/'+str(source.relative_to(ROOT/'apps/dsh/luci-app-dsh/luasrc'))]=source
 hashes={};checks=0;packages=[]
-for name in (runtime_packages[0].name,'luci-app-dsh_1.1.0-1_all.ipk'):
+luci_packages=list(folder.glob('luci-app-dsh_*_all.ipk'))
+assert len(luci_packages)==1,'Select one LuCI candidate version'
+for name in (runtime_packages[0].name,luci_packages[0].name):
     package=folder/name;packages.append({'name':name,'sha256':local_ipk.sha(package)})
     with tarfile.open(package) as outer:
         with tarfile.open(fileobj=io.BytesIO(outer.extractfile('./data.tar.gz').read())) as data:
@@ -32,8 +34,13 @@ for name in (runtime_packages[0].name,'luci-app-dsh_1.1.0-1_all.ipk'):
 assert set(hashes)=={'/'+name for name in mapping},'Source file missing from candidate payload'
 if host:
     ssh=['ssh','-p',os.environ.get('DSH_TEST_SSH_PORT','22'),'-o','BatchMode=yes','root@'+host]
-    expected={p:h for p,h in hashes.items() if p!='/etc/config/dsh'}
+    expected={p:h for p,h in hashes.items() if p not in ['/etc/config/dsh','/usr/share/dsh/dsh-plugin.json']}
     output=subprocess.check_output(ssh+['sha256sum '+' '.join(map(shlex.quote,expected))],text=True)
     actual={line.split(None,1)[1].strip():line.split()[0] for line in output.splitlines()}
     assert actual==expected,'Installed candidate differs'
+    # Registration is reconciled in place to the active image capability.
+    manifest=json.loads(subprocess.check_output(ssh+['cat /usr/share/dsh/dsh-plugin.json'],text=True))
+    source=json.loads((ROOT/'apps/dsh/dsh/files/dsh-plugin.json').read_text())
+    assert {k:v for k,v in manifest.items()if k!='backend'}=={k:v for k,v in source.items()if k!='backend'},'Installed app identity differs'
+    if 'backend'in manifest:assert manifest['backend']==source['backend'],'Installed route capability differs'
 print(json.dumps({'source_files_matched':checks,'maintainer_hooks_matched':2,'installed_files_matched':len(expected) if host else None,'host':host,'packages':packages,'passed':True}))

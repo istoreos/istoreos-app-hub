@@ -1,0 +1,26 @@
+# Qualification only; no credential value is stored in this fixture.
+- insert:
+    - id: browser-use
+      name: '@deepseek-ai/dsh-browser-use'
+    - id: browser-use-playwright-mcp
+      name: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp'
+      config:
+        mode: attach
+        endpoint: http://127.0.0.1:9222
+- id: llm-pi-ai
+  config:
+    providers:
+      kaiplus:
+        displayName: KAI Plus
+        baseURL: https://token.koolcenter.com/v1
+        apiKeyEnv: KAIPLUS_API_KEY
+        api: openai-completions
+        models:
+          - id: qwen3.8-flash
+            name: Qwen 3.8 Flash
+            contextWindow: 262144
+            maxTokens: 32768
+- id: agent-default-model
+  config:
+    provider: kaiplus
+    model: qwen3.8-flash

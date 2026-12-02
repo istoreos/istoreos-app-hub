@@ -1,0 +1,61 @@
+{
+  "profile": "advanced",
+  "arch": "arm64",
+  "tag": "linkease/dsh:0.2.3-alpha.2-advanced-r20261202-04-arm64",
+  "base": "ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79",
+  "context_sha256": "4a1201cf124102715666546586120c22832755892ae8b72fa9d8ba5cb2a1e9c0",
+  "published_candidate": true,
+  "metadata": {
+    "buildx.build.provenance": {
+      "builder": {
+        "id": ""
+      },
+      "buildType": "https://mobyproject.org/buildkit@v1",
+      "materials": [
+        {
+          "uri": "pkg:docker/ghcr.io/runzhliu/deepseek-harness@0.2.3-alpha.2-r1?digest=sha256:7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79&platform=linux%2Farm64",
+          "digest": {
+            "sha256": "7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79"
+          }
+        }
+      ],
+      "invocation": {
+        "configSource": {
+          "entryPoint": "Dockerfile"
+        },
+        "parameters": {
+          "frontend": "dockerfile.v0",
+          "args": {
+            "build-arg:BASE_IMAGE": "ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79",
+            "build-arg:PROFILE": "advanced",
+            "build-arg:UPSTREAM_REFERENCE": "ghcr.io/runzhliu/deepseek-harness:0.2.3-alpha.2-r1@sha256:7b20e5080a8d7f7df2fb5c1f3dddf2bebd76a5cab545392b5e82735cd1197a79"
+          },
+          "locals": [
+            {
+              "name": "context"
+            },
+            {
+              "name": "dockerfile"
+            }
+          ]
+        },
+        "environment": {
+          "platform": "linux/amd64"
+        }
+      }
+    },
+    "buildx.build.ref": "hermes-multiarch/hermes-multiarch0/nu73lj4xmgcya1h9l4gbq9w1i",
+    "containerimage.config.digest": "sha256:a8f457bc06ecfffb4f7f3c1f8a235c30bc5ab0479ac2d03728cf5aac802e7bad",
+    "containerimage.descriptor": {
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "digest": "sha256:689a927ffb54944c481a440652abd8fc191d64ac5ff82b2e410bfe3d68e5dae0",
+      "size": 6578,
+      "platform": {
+        "architecture": "arm64",
+        "os": "linux"
+      }
+    },
+    "containerimage.digest": "sha256:689a927ffb54944c481a440652abd8fc191d64ac5ff82b2e410bfe3d68e5dae0",
+    "image.name": "linkease/dsh:0.2.3-alpha.2-advanced-r20261202-04-arm64"
+  }
+}

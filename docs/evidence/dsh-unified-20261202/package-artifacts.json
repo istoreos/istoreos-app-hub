@@ -1,0 +1,28 @@
+{
+  "formal_sdk_build": false,
+  "published_feed": false,
+  "installed_on": "192.168.30.93",
+  "local_directory": "tmp/dsh-unified-20261202/packages-aarch64",
+  "packages": [
+    {
+      "file": "dsh_0.2.1-6_all.ipk",
+      "sha256": "1ad5c6ac9d48480537910fe445261dcce93342a31fb4629a184c11e3c954f940"
+    },
+    {
+      "file": "dsh-native_0.2.1-6_all.ipk",
+      "sha256": "42f75b178387188139e97cfcab15e6c380b7276309654904f1b9671c66cfe145"
+    },
+    {
+      "file": "dsh-docker_0.2.1-6_all.ipk",
+      "sha256": "396f09c42559a24a0ecce0d03ccfd5a50cda32ee7927de25ec35abad2cc23859"
+    },
+    {
+      "file": "luci-app-dsh_1.1.0-2_all.ipk",
+      "sha256": "12e57e821ffa45074b68dc47a73e89b4a826230b3dc540e9eb53128053afd258"
+    },
+    {
+      "file": "luci-i18n-dsh-zh-cn_1.1.0-2_all.ipk",
+      "sha256": "5660b7043faecebc847f61f974b7ccee442c23dafc3fe19f36305a2c3e6f7a71"
+    }
+  ]
+}

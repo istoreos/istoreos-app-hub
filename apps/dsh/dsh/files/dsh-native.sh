@@ -280,34 +280,18 @@ prepare_oci() {
 	archive_bytes="$(jsonfilter -i "$TXN/artifact.json" -e '@.archive_bytes')"
 	unpacked="$(jsonfilter -i "$TXN/artifact.json" -e '@.unpacked_bytes')"
 	wire="$(jsonfilter -i "$TXN/artifact.json" -e '@.wire_bytes')"
-	command -v docker >/dev/null || fail 'OCI source requires Docker; choose npm-ci explicitly for local installation'
 	journal transport oci
-	owned timeout -k 2 20 docker info --format '{{.DockerRootDir}}' >"$TXN/docker-root"
-	docker_root="$(cat "$TXN/docker-root")"
-	[ -d "$docker_root" ] || fail 'Docker storage unavailable'
-	needed=$((2*wire+archive_bytes+262144000))
-	[ "$(df -kP "$docker_root" | awk 'NR==2{print $4}')" -ge "$((needed/1024))" ] || fail 'Insufficient Docker storage for payload'
-	needed=$((2*archive_bytes+unpacked+262144000))
-	if [ "$(stat -c %d "$docker_root")" = "$(stat -c %d "$base")" ]; then needed=$((needed+2*wire)); fi
+	needed=$((wire+2*archive_bytes+unpacked+262144000))
 	[ "$(df -kP "$base" | awk 'NR==2{print $4}')" -ge "$((needed/1024))" ] || fail 'Insufficient staging storage for payload'
-	if owned timeout -k 2 20 docker image inspect --format '{{.Id}}|{{.Os}}|{{.Architecture}}' "$image" >"$TXN/image-identity" 2>/dev/null; then
-		actual="$(cat "$TXN/image-identity")"
-		[ "$actual" = "$expected" ] || fail 'Cached payload identity mismatch'
-	else
-		owned timeout -k 5 600 docker pull --platform "linux/$arch" "$image" >"$base/log/payload-download.log" 2>&1
-		owned timeout -k 2 20 docker image inspect --format '{{.Id}}|{{.Os}}|{{.Architecture}}' "$image" >"$TXN/image-identity"
-		actual="$(cat "$TXN/image-identity")"
-		[ "$actual" = "$expected" ] || fail 'Downloaded payload identity mismatch'
-	fi
-	journal carrier-needed 1
-	owned timeout -k 2 20 docker create --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-		--label "io.istore.dsh.transaction=$TXN" --entrypoint /bin/false "$image" >"$TXN/carrier-id"
-	cid="$(cat "$TXN/carrier-id")"
-	case "$cid" in ''|*[!a-f0-9]*) return 1;; esac
-	[ "${#cid}" = 64 ] || return 1
-	[ "$(docker inspect --format '{{.State.Status}}|{{.State.Running}}|{{.State.StartedAt}}' "$cid")" = 'created|false|0001-01-01T00:00:00Z' ] || return 1
-	owned timeout -k 5 180 docker cp "$cid:/payload/dsh-native.tar.gz" "$candidate/payload.tar.gz"
-	cleanup_carriers
+	local registry stage
+	registry="$(get native_registry)"
+	if [ -z "$registry" ]; then registry="$(uci -q get dockerd.globals.registry_mirrors 2>/dev/null | cut -d ' ' -f 1)"; fi
+	registry="${registry:-https://registry-1.docker.io}"
+	stage="$candidate/transport"; mkdir "$stage"; chown dsh:dsh "$stage"; chmod 700 "$stage"
+	cp "$TXN/artifact.json" "$stage/artifact.json"; chmod 644 "$stage/artifact.json"
+	owned timeout -k 5 900 /usr/bin/lua "$RUNTIME" run "$candidate/runtime.json" "$base/data" "$(workspace_dir)" \
+		node --max-old-space-size=192 "$SHARE/registry.cjs" "$stage/artifact.json" "$stage" "$registry" >"$base/log/payload-download.log" 2>&1
+	cp "$stage/payload.tar.gz" "$candidate/payload.tar.gz"; rm -rf "$stage"
 	chmod 644 "$candidate/payload.tar.gz"
 	[ "$(stat -c %s "$candidate/payload.tar.gz")" = "$archive_bytes" ] || fail 'Payload archive size mismatch'
 	[ "$(sha256sum "$candidate/payload.tar.gz" | awk '{print $1}')" = "$archive_sha" ] || fail 'Payload archive checksum mismatch'
@@ -337,6 +321,7 @@ install() {
 	trap cleanup EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 	mkdir "$candidate"; chmod 755 "$candidate"
 	owned /usr/bin/lua "$RUNTIME" ensure "$TXN" "$candidate" >"$base/log/runtime-prepare.log" 2>&1
+	/usr/bin/lua "$RUNTIME" child-launch "$candidate/runtime.json"
 	[ "$(sha256sum "$SHARE/package-lock.json" | awk '{print $1}')" = "$(cat "$SHARE/package-lock.sha256")" ] || fail 'Dependency lock checksum mismatch'
 	mkdir "$candidate/app"; chown dsh:dsh "$candidate/app"
 	if [ "$source" = oci ]; then

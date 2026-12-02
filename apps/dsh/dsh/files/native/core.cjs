@@ -3,7 +3,9 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 async function main(){
   if(process.getuid()===0)throw new Error('DSH core must not run as root');
-  const [app,port,authority]=process.argv.slice(2);
+  const [app,port,authority,publicUrl]=process.argv.slice(2);
+  require(path.join(app,'..','node-child.cjs'));
+  process.env.PATH=path.join(app,'..','bin')+':'+process.env.PATH;
   const home=process.env.DSH_HOME;
   const bin=path.join(process.env.npm_config_prefix,'bin');
   fs.mkdirSync(bin,{recursive:true,mode:0o700});
@@ -28,6 +30,7 @@ async function main(){
     return write(chunk,encoding,callback);
   };
   process.argv=[process.argv[0],path.join(app,'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web','--host','127.0.0.1','--port',port,'--no-open','--trusted-host',authority];
+  if(publicUrl)process.argv.push('--public-url',publicUrl);
   await(await import(pathToFileURL(process.argv[1]).href)).runCli();
 }
 main().catch(()=>{console.error('DSH Native core failed');process.exitCode=1});

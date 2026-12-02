@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=LuCI support for DSH
 LUCI_PKGARCH:=all
 PKG_VERSION:=1.1.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 LUCI_DEPENDS:=+dsh +luci-compat +luci-lib-taskd +luci-lib-linkeaseauth +linkease-app-entry +lsblk +zoneinfo-asia
 LUCI_MINIFY_CSS:=0
 LUCI_MINIFY_JS:=0

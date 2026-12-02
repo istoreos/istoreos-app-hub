@@ -1,0 +1,18 @@
+{
+  "profile": "advanced",
+  "base_path": "/apps/dsh/",
+  "login": true,
+  "plugin_resources": true,
+  "model": true,
+  "terminal_file_verified": true,
+  "terminal_resize": true,
+  "terminal_exit_sent": true,
+  "desktop": true,
+  "desktop_frames": 4,
+  "real_managed_switch": true,
+  "user_administrator_key_reused": true,
+  "host": "192.168.30.93",
+  "shared_apps_entry": true,
+  "passed": true,
+  "graceful_stop_exit_code": 0
+}
