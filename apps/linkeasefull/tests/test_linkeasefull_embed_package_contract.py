@@ -16,15 +16,15 @@ class LinkEaseFullEmbedPackageContractTest(unittest.TestCase):
         runtime = self.read("linkeasefull/Makefile")
         embed = self.read("luci-app-linkeasefull-embed/Makefile")
 
-        self.assertIn("PKG_VERSION:=3.0.32", meta)
-        self.assertIn("PKG_RELEASE:=8", meta)
-        self.assertIn("PKG_SOURCE_DATE:=3.0.32", runtime)
+        self.assertIn("PKG_VERSION:=3.0.33", meta)
+        self.assertIn("PKG_RELEASE:=9", meta)
+        self.assertIn("PKG_SOURCE_DATE:=3.0.33", runtime)
         self.assertIn(
-            "4f917e4e1348ee7a3251830dfb23fbe4a193487ccad5bc71d08479676841f57a",
+            "6fbeccd4fc89c376d598a9296296dc2012f2cabc0f2d665034019f89151caeed",
             runtime,
         )
         self.assertIn(
-            "a7133ca2be4f8d9fe10b2d3fe17bfc203cad522d84a7120a7504d20f5537829b",
+            "93e71528e34c397a85434c7cb62e28161ff1d49093372d10d1e458c5c4a8374c",
             runtime,
         )
         self.assertIn("+luci-app-linkeasefull-embed", meta)
