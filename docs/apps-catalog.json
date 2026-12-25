@@ -1,5 +1,23 @@
 [
   {
+    "id": "agent2api",
+    "title": "Agent2API",
+    "description": "AI 路由网关与 Agent 客户端接管：统一模型接口、账号路由、网关密钥与请求报表。",
+    "description_en": "AI routing gateway with Agent client takeover: unified model APIs, account routing, gateway keys and request reports.",
+    "tags": [
+      "ai",
+      "net",
+      "service"
+    ],
+    "website": "https://github.com/aimod-cc/Agent2API",
+    "author": "aimod-cc",
+    "version": "0.0.1",
+    "release": "20261118",
+    "depends": "+luci-app-agent2api +luci-i18n-agent2api-zh-cn +docker-deps",
+    "luci_entry": "/cgi-bin/luci/admin/services/agent2api",
+    "meta_dir": "apps/agent2api/app-meta-agent2api"
+  },
+  {
     "id": "agentflow",
     "title": "AgentFlow",
     "description": "AgentFlow 提供项目、编码代理与工程工作流编排 Web UI。",
@@ -86,6 +104,23 @@
     "meta_dir": "apps/baidudrive/app-meta-baidudrive"
   },
   {
+    "id": "casx",
+    "title": "Cloud Auto Save X",
+    "description": "网盘自动转存（CASX）：资源发现、追剧定时转存、智能重命名、数据同步、CAS/STRM 生成、302 播放、自动签到、通知推送与异常自动修复一体化。",
+    "description_en": "Cloud Auto Save X (CASX): cloud-drive resource discovery, scheduled drama saving, smart renaming, data sync, CAS/STRM generation, 302 streaming, sign-in, notifications and automatic repair in one web platform.",
+    "tags": [
+      "nas",
+      "net"
+    ],
+    "website": "https://github.com/OzoO0/cloud-auto-save-x",
+    "author": "OzoO0",
+    "version": "1.0.0",
+    "release": "20261202",
+    "depends": "+luci-app-casx +luci-i18n-casx-zh-cn +docker-deps",
+    "luci_entry": "/cgi-bin/luci/admin/services/casx",
+    "meta_dir": "apps/casx/app-meta-casx"
+  },
+  {
     "id": "chinesesubfinder",
     "title": "ChineseSubFinder中文字幕",
     "description": "ChineseSubFinder是一个中文字幕平台。",
@@ -137,6 +172,23 @@
     "meta_dir": "apps/clouddrive2/app-meta-clouddrive2"
   },
   {
+    "id": "cloudreve",
+    "title": "Cloudreve 私有云盘",
+    "description": "支持多家存储驱动的自建网盘系统，Web 界面管理文件、分享、WebDAV。",
+    "description_en": "Self-hosted cloud storage with multi-driver support, Web UI for file/share/WebDAV management.",
+    "tags": [
+      "nas",
+      "service"
+    ],
+    "website": "https://github.com/cloudreve/cloudreve",
+    "author": "wanvfx",
+    "version": "0.0.1",
+    "release": "2026092417",
+    "depends": "+luci-app-cloudreve +luci-i18n-cloudreve-zh-cn",
+    "luci_entry": "/cgi-bin/luci/admin/nas/cloudreve",
+    "meta_dir": "apps/cloudreve/app-meta-cloudreve"
+  },
+  {
     "id": "codeserver",
     "title": "CodeServer",
     "description": "一个在线版本的VSCode，可以在线开发。",
@@ -169,6 +221,23 @@
     "depends": "+codex +luci-app-codex +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/codex",
     "meta_dir": "apps/codex/app-meta-codex"
+  },
+  {
+    "id": "crossdesk",
+    "title": "CrossDesk",
+    "description": "CrossDesk 自托管信令与 TURN 中继服务，为 CrossDesk 客户端提供设备注册、在线状态与远程会话信令，直连失败时经 TURN 中继媒体。",
+    "description_en": "Self-hosted CrossDesk signaling and TURN relay service for device registration, presence and session signaling, relaying media when direct connection fails.",
+    "tags": [
+      "net",
+      "service"
+    ],
+    "website": "https://github.com/kunkundi/crossdesk-server",
+    "author": "kunkundi",
+    "version": "0.0.1",
+    "release": "20261201",
+    "depends": "+luci-app-crossdesk +luci-i18n-crossdesk-zh-cn +docker-deps",
+    "luci_entry": "/cgi-bin/luci/admin/services/crossdesk",
+    "meta_dir": "apps/crossdesk/app-meta-crossdesk"
   },
   {
     "id": "ddnsto",
@@ -265,7 +334,7 @@
     "website": "https://github.com/deepseek-ai/deepseek-harness",
     "author": "DeepSeek AI / LinkEase",
     "version": "1.0.0",
-    "release": "8",
+    "release": "9",
     "depends": "+dsh-native +luci-app-dsh +luci-i18n-dsh-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/dsh",
     "meta_dir": "apps/dsh/app-meta-dsh"
@@ -423,6 +492,23 @@
     "meta_dir": "apps/htreader/app-meta-htreader"
   },
   {
+    "id": "iconhub",
+    "title": "IconHub 图标补完计划",
+    "description": "为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理",
+    "description_en": "Customize device icons, aliases, and static DHCP leases for OpenWrt and iStoreOS",
+    "tags": [
+      "net",
+      "tool"
+    ],
+    "website": "https://github.com/Rabbit-Spec/IconHub-iStoreOS",
+    "author": "Rabbit-Spec",
+    "version": "0.0.2",
+    "release": "1",
+    "depends": "+luci-app-iconhub +luci-i18n-iconhub-zh-cn",
+    "luci_entry": "/cgi-bin/luci/admin/services/iconhub",
+    "meta_dir": "apps/iconhub/app-meta-iconhub"
+  },
+  {
     "id": "immich",
     "title": "immich相册",
     "description": "Immich 是一个自我托管的照片和视频管理解决方案。",
@@ -466,8 +552,8 @@
     ],
     "website": "https://kspeeder.com/",
     "author": "xiaobao",
-    "version": "0.9.1",
-    "release": "13",
+    "version": "0.9.2",
+    "release": "16",
     "depends": "+istoreenhance +luci-app-istoreenhance +luci-i18n-istoreenhance-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/istoreenhance",
     "meta_dir": "apps/istoreenhance/app-meta-istoreenhance"
@@ -583,8 +669,8 @@
     ],
     "website": "https://ai.koolcenter.com",
     "author": "koolcenter",
-    "version": "1.0.25",
-    "release": "16",
+    "version": "1.0.27",
+    "release": "3",
     "depends": "+luci-app-kaiplus +kaiplus +luci-i18n-kaiplus-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/kaiplus",
     "meta_dir": "apps/kaiplus/app-meta-kaiplus"
@@ -651,7 +737,7 @@
     "website": "https://www.linkease.com/",
     "author": "xiaobao",
     "version": "3.0.0",
-    "release": "4",
+    "release": "5",
     "depends": "+linkease-runtime-transition +linkease +luci-app-linkease +luci-lib-linkeasefile +luci-i18n-linkease-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/linkease",
     "meta_dir": "apps/linkease/app-meta-linkease"
@@ -667,11 +753,29 @@
     ],
     "website": "https://www.linkease.com/",
     "author": "xiaobao",
-    "version": "3.0.32",
-    "release": "8",
+    "version": "3.0.33",
+    "release": "12",
     "depends": "+linkease-runtime-transition +linkease +linkeasefull +luci-app-linkeasefull +luci-app-linkeasefull-embed +luci-lib-linkeasefile +luci-i18n-linkeasefull-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/linkeasefull",
     "meta_dir": "apps/linkeasefull/app-meta-linkeasefull"
+  },
+  {
+    "id": "magpie",
+    "title": "magpie",
+    "description": "把所有付费的 AI 订阅与 API 计划汇成一个池，通过本地网关供任意 AI Agent 使用（兼容 OpenAI / Anthropic / Gemini 接口）。",
+    "description_en": "Pool every AI plan you pay for and serve it through one local gateway to any AI agent (OpenAI, Anthropic and Gemini compatible).",
+    "tags": [
+      "ai",
+      "net",
+      "tool"
+    ],
+    "website": "https://github.com/yetone/magpie",
+    "author": "yetone",
+    "version": "0.1.7217",
+    "release": "2",
+    "depends": "+magpie",
+    "luci_entry": "/cgi-bin/luci/admin/services/magpie",
+    "meta_dir": "apps/magpie/app-meta-magpie"
   },
   {
     "id": "memos",
@@ -701,7 +805,7 @@
     "website": "https://mise.jdx.dev/",
     "author": "LinkEase",
     "version": "0.1.1",
-    "release": "7",
+    "release": "8",
     "depends": "+mise-runtime +luci-app-mise",
     "luci_entry": "/cgi-bin/luci/admin/services/mise",
     "meta_dir": "apps/mise/app-meta-mise"
@@ -850,8 +954,8 @@
     ],
     "website": "https://github.com/openclaw/openclaw",
     "author": "xiaobao",
-    "version": "0.1.13",
-    "release": "3",
+    "version": "0.1.14",
+    "release": "1",
     "depends": "+luci-app-openclawmgr +luci-i18n-openclawmgr-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/openclawmgr",
     "meta_dir": "apps/openclawmgr/app-meta-openclawmgr"
@@ -974,6 +1078,23 @@
     "depends": "+luci-app-plex +luci-i18n-plex-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/plex",
     "meta_dir": "apps/plex/app-meta-plex"
+  },
+  {
+    "id": "portalbitrate",
+    "title": "PS Portal 码率增强",
+    "description": "解锁 PlayStation Portal 局域网串流码率上限（65 / 100 / 200 Mbps）",
+    "description_en": "Unlock PlayStation Portal local streaming bitrate limit (65 / 100 / 200 Mbps)",
+    "tags": [
+      "net",
+      "tool"
+    ],
+    "website": "https://github.com/Rabbit-Spec/Portal-High-Bitrate-iStoreOS",
+    "author": "Rabbit-Spec",
+    "version": "0.0.4",
+    "release": "20261224",
+    "depends": "+portalbitrate +luci-app-portalbitrate +luci-i18n-portalbitrate-zh-cn",
+    "luci_entry": "/cgi-bin/luci/admin/services/portalbitrate",
+    "meta_dir": "apps/portalbitrate/app-meta-portalbitrate"
   },
   {
     "id": "pve",

@@ -14,6 +14,14 @@ rsync:
         - node_modules
     exclude_files: []
 apps:
+    agent2api:
+        services: []
+        luci:
+            - local: apps/agent2api/luci-app-agent2api
+              remote: openwrt-app-actions/applications/luci-app-agent2api
+        meta:
+            - local: apps/agent2api/app-meta-agent2api
+              remote: openwrt-app-meta/applications/app-meta-agent2api
     airconnect:
         services:
             - local: apps/airconnect/airconnect
@@ -54,12 +62,22 @@ apps:
         services:
             - local: apps/baidudrive/baidudrive
               remote: nas-packages/network/services/baidudrive
+            - local: apps/baidudrive/baidusdk
+              remote: openwrt-app-actions/applications/baidusdk
         luci:
             - local: apps/baidudrive/luci-app-baidudrive
               remote: nas-packages-luci/luci/luci-app-baidudrive
         meta:
             - local: apps/baidudrive/app-meta-baidudrive
               remote: openwrt-app-meta/applications/app-meta-baidudrive
+    casx:
+        services: []
+        luci:
+            - local: apps/casx/luci-app-casx
+              remote: openwrt-app-actions/applications/luci-app-casx
+        meta:
+            - local: apps/casx/app-meta-casx
+              remote: openwrt-app-meta/applications/app-meta-casx
     chinesesubfinder:
         services: []
         luci:
@@ -86,6 +104,14 @@ apps:
         meta:
             - local: apps/clouddrive2/app-meta-clouddrive2
               remote: openwrt-app-meta/applications/app-meta-clouddrive2
+    cloudreve:
+        services: []
+        luci:
+            - local: apps/cloudreve/luci-app-cloudreve
+              remote: openwrt-app-actions/applications/luci-app-cloudreve
+        meta:
+            - local: apps/cloudreve/app-meta-cloudreve
+              remote: openwrt-app-meta/applications/app-meta-cloudreve
     codeserver:
         services: []
         luci:
@@ -104,6 +130,22 @@ apps:
         meta:
             - local: apps/codex/app-meta-codex
               remote: openwrt-app-meta/applications/app-meta-codex
+    crossdesk:
+        services: []
+        luci:
+            - local: apps/crossdesk/luci-app-crossdesk
+              remote: openwrt-app-actions/applications/luci-app-crossdesk
+        meta:
+            - local: apps/crossdesk/app-meta-crossdesk
+              remote: openwrt-app-meta/applications/app-meta-crossdesk
+    iconhub:
+        services: []
+        luci:
+            - local: apps/iconhub/luci-app-iconhub
+              remote: openwrt-app-actions/applications/luci-app-iconhub
+        meta:
+            - local: apps/iconhub/app-meta-iconhub
+              remote: openwrt-app-meta/applications/app-meta-iconhub
     kimi:
         services:
             - local: apps/kimi/kimi
@@ -364,6 +406,8 @@ apps:
         services:
             - local: apps/kaiplus/kaiplus
               remote: openwrt-app-actions/applications/kaiplus
+            - local: apps/kaiplus/bubblewrap
+              remote: openwrt-app-actions/applications/bubblewrap
         luci:
             - local: apps/kaiplus/luci-app-kaiplus
               remote: openwrt-app-actions/applications/luci-app-kaiplus
@@ -428,6 +472,14 @@ apps:
         meta:
             - local: apps/linkeasefull/app-meta-linkeasefull
               remote: openwrt-app-meta/applications/app-meta-linkeasefull
+    magpie:
+        services:
+            - local: apps/magpie/magpie
+              remote: openwrt-app-actions/applications/magpie
+        luci: []
+        meta:
+            - local: apps/magpie/app-meta-magpie
+              remote: openwrt-app-meta/applications/app-meta-magpie    
     memos:
         services: []
         luci:
@@ -558,6 +610,16 @@ apps:
         meta:
             - local: apps/plex/app-meta-plex
               remote: openwrt-app-meta/applications/app-meta-plex
+    portalbitrate:
+        services:
+            - local: apps/portalbitrate/portalbitrate
+              remote: openwrt-app-actions/applications/portalbitrate
+        luci:
+            - local: apps/portalbitrate/luci-app-portalbitrate
+              remote: openwrt-app-actions/applications/luci-app-portalbitrate
+        meta:
+            - local: apps/portalbitrate/app-meta-portalbitrate
+              remote: openwrt-app-meta/applications/app-meta-portalbitrate
     pve:
         services: []
         luci:
@@ -585,6 +647,14 @@ apps:
         luci:
             - local: apps/quickstart/luci-app-quickstart
               remote: nas-packages-luci/luci/luci-app-quickstart
+        meta: []
+    routelink:
+        services:
+            - local: apps/routelink/routelinkd
+              remote: openwrt-app-actions/applications/routelinkd
+        luci:
+            - local: apps/routelink/luci-app-routelink
+              remote: openwrt-app-actions/applications/luci-app-routelink
         meta: []
     rtbwmon:
         services: []
@@ -626,6 +696,12 @@ apps:
         meta:
             - local: apps/sunpanel/app-meta-sunpanel
               remote: openwrt-app-meta/applications/app-meta-sunpanel
+    sweetreader:
+        services: []
+        luci:
+            - local: apps/sweetreader/luci-app-sweetreader
+              remote: openwrt-app-actions/applications/luci-app-sweetreader
+        meta: []
     systools:
         services: []
         luci:

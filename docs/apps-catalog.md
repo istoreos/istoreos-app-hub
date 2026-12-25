@@ -4,16 +4,20 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 
 | id | title | tags | luci | website | description |
 |---|---|---|---|---|---|
+| agent2api | Agent2API | ai net service | /cgi-bin/luci/admin/services/agent2api | https://github.com/aimod-cc/Agent2API | AI 路由网关与 Agent 客户端接管：统一模型接口、账号路由、网关密钥与请求报表。 |
 | agentflow | AgentFlow | ai dev service | /cgi-bin/luci/admin/services/agentflow | https://agentflow.geili.ai/ | AgentFlow 提供项目、编码代理与工程工作流编排 Web UI。 |
 | airconnect | AirConnect | multimedia net | /cgi-bin/luci/admin/services/airconnect | https://github.com/philippe44/AirConnect | 让 UPnP/Sonos 和 Chromecast 设备支持 AirPlay 音频串流 |
 | ap-modem | 访问AP/光猫 | net tool | /cgi-bin/luci/admin/network/ap_modem | https://github.com/linkease/openwrt-app-actions/tree/main/applications/luci-app-ap-modem | 让局域网客户端访问不同子网的AP或光猫（只支持 OpenWRT 21 以上） |
 | arcadia | Arcadia 一站式代码自动化运维平台 | net tool | /cgi-bin/luci/admin/services/arcadia | https://arcadia.cool | 写脚本、跑定时任务、服务托管、消息聚合、AI Agent 运行基座，一个面板搞定全流程 |
 | baidudrive | 百度网盘 | nas service | /cgi-bin/luci/admin/services/baidudrive | https://pan.baidu.com | 百度网盘 iStoreOS 版 |
+| casx | Cloud Auto Save X | nas net | /cgi-bin/luci/admin/services/casx | https://github.com/OzoO0/cloud-auto-save-x | 网盘自动转存（CASX）：资源发现、追剧定时转存、智能重命名、数据同步、CAS/STRM 生成、302 播放、自动签到、通知推送与异常自动修复一体化。 |
 | chinesesubfinder | ChineseSubFinder中文字幕 | multimedia net | /cgi-bin/luci/admin/services/chinesesubfinder | https://github.com/allanpk716/ChineseSubFinder | ChineseSubFinder是一个中文字幕平台。 |
 | claude-code | Claude Code | ai dev | /cgi-bin/luci/admin/services/claude | https://code.claude.com/docs/ | 在 iStoreOS 上安装并通过浏览器终端运行 Anthropic Claude Code 编码代理。 |
 | clouddrive2 | CloudDrive2 | service tool | /cgi-bin/luci/admin/services/clouddrive2 | https://www.clouddrive2.com/ | CloudDrive 是一个强大的多云盘管理工具，为用户提供包含云盘本地挂载的一站式的多云盘解决方案。 |
+| cloudreve | Cloudreve 私有云盘 | nas service | /cgi-bin/luci/admin/nas/cloudreve | https://github.com/cloudreve/cloudreve | 支持多家存储驱动的自建网盘系统，Web 界面管理文件、分享、WebDAV。 |
 | codeserver | CodeServer | net tool | /cgi-bin/luci/admin/services/codeserver | https://coder.com/ | 一个在线版本的VSCode，可以在线开发。 |
 | codex | Codex | ai dev | /cgi-bin/luci/admin/services/codex | https://developers.openai.com/codex/cli | 在 iStoreOS 上安装并通过浏览器终端运行 OpenAI Codex 编码代理。 |
+| crossdesk | CrossDesk | net service | /cgi-bin/luci/admin/services/crossdesk | https://github.com/kunkundi/crossdesk-server | CrossDesk 自托管信令与 TURN 中继服务，为 CrossDesk 客户端提供设备注册、在线状态与远程会话信令，直连失败时经 TURN 中继媒体。 |
 | ddnsto | DDNSTO路由远程 | networking service | /cgi-bin/luci/admin/services/ddnsto | https://www.ddnsto.com/ | DDNSTO内网穿透，可以外网远程你的路由器 |
 | demon | 容器魔王 | net | /cgi-bin/luci/admin/services/demon | https://www.onethingcloud.com/ | 【魔王现世】为 iStoreOS 特制，收益更高。每月至高可赚「千元」，现在上线秒领「30天20%收益加成」，挂机托管自动赚米，拿到手软！替代网心云的「容器魔方」。 |
 | dockermanager | Docker管理 | docker system | /cgi-bin/luci/admin/services/dockermanager | https://github.com/linkease/linkease-docker-manager | 更简单专业的 Docker 管理器，加速更快更方便. |
@@ -29,6 +33,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | hermes | Hermes | ai docker | /cgi-bin/luci/admin/services/hermes | https://get-hermes.ai/ | 运行在您的服务器上的自我改进型人工智能代理。它采用跨会话累积的分层内存、在您离线时运行的定时任务调度程序，以及自动保存可重用程序的技能系统。 |
 | homeassistant | Home Assistant | net service | /cgi-bin/luci/admin/services/homeassistant | https://www.home-assistant.io/ | 开源智能家居系统，将本地控制和隐私放在首位。 |
 | htreader | HTReader在线读书 | net | /cgi-bin/luci/admin/services/htreader | https://github.com/hectorqin/reader | HTReader 是一个网页版本在线读书。 |
+| iconhub | IconHub 图标补完计划 | net tool | /cgi-bin/luci/admin/services/iconhub | https://github.com/Rabbit-Spec/IconHub-iStoreOS | 为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理 |
 | immich | immich相册 | ai multimedia | /cgi-bin/luci/admin/services/immich | https://www.immich.app | Immich 是一个自我托管的照片和视频管理解决方案。 |
 | istoredup | iStoreDup | system | /cgi-bin/luci/admin/services/istoredup | https://www.istoreos.com | iStoreOS 容器版。此插件已废弃，iStoreOS 请使用更方便的「ShadoWRT」，保留此插件仅为其他系统体验 iStoreOS 之用 |
 | istoreenhance | KSpeeder(原iStore增强) | nas service | /cgi-bin/luci/admin/services/istoreenhance | https://kspeeder.com/ | KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。 |
@@ -44,6 +49,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | lanraragi | LANraragi电子书 | multimedia net | /cgi-bin/luci/admin/services/lanraragi | https://lrr.tvc-16.science/ | LANraragi是一个开源的电子书、漫画管理平台。 |
 | linkease | 易有云 | nas service | /cgi-bin/luci/admin/services/linkease | https://www.linkease.com/ | 易有云提供远程访问、文件管理、相册备份、文件同步和备份仓库能力。 |
 | linkeasefull | 易有云完整版 | nas service | /cgi-bin/luci/admin/services/linkeasefull | https://www.linkease.com/ | 易有云完整版提供本地 Web 桌面、内置 OpenWrt 管理和 8897 兼容入口，复用独立的易有云文件管理入口，运行时会停用标准版易有云。 |
+| magpie | magpie | ai net tool | /cgi-bin/luci/admin/services/magpie | https://github.com/yetone/magpie | 把所有付费的 AI 订阅与 API 计划汇成一个池，通过本地网关供任意 AI Agent 使用（兼容 OpenAI / Anthropic / Gemini 接口）。 |
 | memos | Memos知识管理 | net tool | /cgi-bin/luci/admin/services/memos | https://usememos.com/ | 开源的极简的碎片化知识管理工具。 |
 | mise | 运行时环境 | dev | /cgi-bin/luci/admin/services/mise | https://mise.jdx.dev/ | 在持久磁盘管理多个固定版本的开发运行时及私有运行库。 |
 | mtphotos | MTPhotos相册 | net tool | /cgi-bin/luci/admin/services/mtphotos | https://mtmt.tech/ | MTPhotos是一款简单、好用的照片管理系统。 |
@@ -62,6 +68,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | photoprism | PhotoPrism相册管理 | multimedia net | /cgi-bin/luci/admin/services/photoprism | https://photoprism.app/ | PhotoPrism是一个AI驱动的相册管理应用。 |
 | picoclaw | PicoClaw 网关 | networking service | /cgi-bin/luci/admin/services/picoclaw | https://github.com/Gt841/luci-app-picoclaw-ng | PicoClaw 的图形管理面板，默认 Gateway 模式，需要时临时打开 Launcher 面板改配置。 |
 | plex | Plex影院 | multimedia net | /cgi-bin/luci/admin/services/plex | https://www.plex.tv/ | Plex是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。 |
+| portalbitrate | PS Portal 码率增强 | net tool | /cgi-bin/luci/admin/services/portalbitrate | https://github.com/Rabbit-Spec/Portal-High-Bitrate-iStoreOS | 解锁 PlayStation Portal 局域网串流码率上限（65 / 100 / 200 Mbps） |
 | pve | Proxmox虚拟机(PVE) | system tool | /cgi-bin/luci/admin/services/pve | https://pve.proxmox.com/ | 运行在 iStoreOS 上面的 Proxmox(PVE) 虚拟机平台。 |
 | quarkopen | 夸克网盘直挂 | net storage | /cgi-bin/luci/admin/nas/quarkopen | https://github.com/LyricsGod/luci-app-quarkopen | 把夸克网盘通过开放 API 直挂为本地 FUSE 文件系统，支持目录/文件缓存、顺序预读、Jellyfin 友好，带 LuCI 管理界面与开机自启。 |
 | rtbwmon | 实时流量 | monitor net | /cgi-bin/luci/admin/status/rtbwmon | https://github.com/linkease/openwrt-app-actions/tree/main/applications/luci-app-rtbwmon | 实时查看客户端网速，无后台服务 |
