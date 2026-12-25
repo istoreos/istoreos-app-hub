@@ -479,7 +479,8 @@ apps:
         luci: []
         meta:
             - local: apps/magpie/app-meta-magpie
-              remote: openwrt-app-meta/applications/app-meta-magpie    memos:
+              remote: openwrt-app-meta/applications/app-meta-magpie    
+    memos:
         services: []
         luci:
             - local: apps/memos/luci-app-memos
