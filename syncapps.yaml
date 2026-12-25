@@ -472,7 +472,14 @@ apps:
         meta:
             - local: apps/linkeasefull/app-meta-linkeasefull
               remote: openwrt-app-meta/applications/app-meta-linkeasefull
-    memos:
+    magpie:
+        services:
+            - local: apps/magpie/magpie
+              remote: openwrt-app-actions/applications/magpie
+        luci: []
+        meta:
+            - local: apps/magpie/app-meta-magpie
+              remote: openwrt-app-meta/applications/app-meta-magpie    memos:
         services: []
         luci:
             - local: apps/memos/luci-app-memos

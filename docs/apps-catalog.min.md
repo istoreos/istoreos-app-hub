@@ -23,7 +23,7 @@ Format: `id — title — description`
 - dockermanager — Docker管理 — 更简单专业的 Docker 管理器，加速更快更方便.
 - dpanel — DPanel 可视化面板 — 轻量化 docker 可视化管理面板。
 - drawio — DrawIO绘图 — DrawIO是运行在浏览器中的在线绘图工具。
-- dsh — DSH — DeepSeek Harness Web 工作台，提供模型、会话、工具、审批和插件能力，并在受控 Docker 容器中运行。
+- dsh — DSH — DeepSeek Harness Web 工作台，支持标准 Native 与 Docker 运行方式，提供模型、会话、工具、审批和插件能力。
 - emby — Emby影院 — Emby是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。
 - excalidraw — Excalidraw画板 — Excalidraw是支持多人协同的私有化在线画板工具。
 - fastnet — FastNet 网络测速 — FastNet 提供网络测速与网络诊断 Web UI，默认端口 3200。
@@ -49,6 +49,7 @@ Format: `id — title — description`
 - lanraragi — LANraragi电子书 — LANraragi是一个开源的电子书、漫画管理平台。
 - linkease — 易有云 — 易有云提供远程访问、文件管理、相册备份、文件同步和备份仓库能力。
 - linkeasefull — 易有云完整版 — 易有云完整版提供本地 Web 桌面、内置 OpenWrt 管理和 8897 兼容入口，复用独立的易有云文件管理入口，运行时会停用标准版易有云。
+- magpie — magpie — 把所有付费的 AI 订阅与 API 计划汇成一个池，通过本地网关供任意 AI Agent 使用（兼容 OpenAI / Anthropic / Gemini 接口）。
 - memos — Memos知识管理 — 开源的极简的碎片化知识管理工具。
 - mise — 运行时环境 — 在持久磁盘管理多个固定版本的开发运行时及私有运行库。
 - mtphotos — MTPhotos相册 — MTPhotos是一款简单、好用的照片管理系统。

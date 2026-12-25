@@ -1,5 +1,6 @@
 bin/
 !apps/mise/mise-runtime/files/native/bin/
+!apps/magpie/magpie/files/usr/bin/
 .sync-state/
 .syncapps-ignore
 .it-runner/logs/

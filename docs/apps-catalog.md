@@ -23,7 +23,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | dockermanager | Docker管理 | docker system | /cgi-bin/luci/admin/services/dockermanager | https://github.com/linkease/linkease-docker-manager | 更简单专业的 Docker 管理器，加速更快更方便. |
 | dpanel | DPanel 可视化面板 | net | /cgi-bin/luci/admin/services/dpanel | https://github.com/donknap/dpanel | 轻量化 docker 可视化管理面板。 |
 | drawio | DrawIO绘图 | multimedia net | /cgi-bin/luci/admin/services/drawio | https://www.diagrams.net/ | DrawIO是运行在浏览器中的在线绘图工具。 |
-| dsh | DSH | ai docker | /cgi-bin/luci/admin/services/dsh | https://github.com/deepseek-ai/deepseek-harness | DeepSeek Harness Web 工作台，提供模型、会话、工具、审批和插件能力，并在受控 Docker 容器中运行。 |
+| dsh | DSH | ai docker native | /cgi-bin/luci/admin/services/dsh | https://github.com/deepseek-ai/deepseek-harness | DeepSeek Harness Web 工作台，支持标准 Native 与 Docker 运行方式，提供模型、会话、工具、审批和插件能力。 |
 | emby | Emby影院 | multimedia net | /cgi-bin/luci/admin/services/emby | https://emby.media/ | Emby是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。 |
 | excalidraw | Excalidraw画板 | multimedia net | /cgi-bin/luci/admin/services/excalidraw | https://excalidraw.com/ | Excalidraw是支持多人协同的私有化在线画板工具。 |
 | fastnet | FastNet 网络测速 | networking service | /cgi-bin/luci/admin/services/fastnet | https://www.koolcenter.com/t/topic/9148 | FastNet 提供网络测速与网络诊断 Web UI，默认端口 3200。 |
@@ -49,6 +49,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | lanraragi | LANraragi电子书 | multimedia net | /cgi-bin/luci/admin/services/lanraragi | https://lrr.tvc-16.science/ | LANraragi是一个开源的电子书、漫画管理平台。 |
 | linkease | 易有云 | nas service | /cgi-bin/luci/admin/services/linkease | https://www.linkease.com/ | 易有云提供远程访问、文件管理、相册备份、文件同步和备份仓库能力。 |
 | linkeasefull | 易有云完整版 | nas service | /cgi-bin/luci/admin/services/linkeasefull | https://www.linkease.com/ | 易有云完整版提供本地 Web 桌面、内置 OpenWrt 管理和 8897 兼容入口，复用独立的易有云文件管理入口，运行时会停用标准版易有云。 |
+| magpie | magpie | ai net tool | /cgi-bin/luci/admin/services/magpie | https://github.com/yetone/magpie | 把所有付费的 AI 订阅与 API 计划汇成一个池，通过本地网关供任意 AI Agent 使用（兼容 OpenAI / Anthropic / Gemini 接口）。 |
 | memos | Memos知识管理 | net tool | /cgi-bin/luci/admin/services/memos | https://usememos.com/ | 开源的极简的碎片化知识管理工具。 |
 | mise | 运行时环境 | dev | /cgi-bin/luci/admin/services/mise | https://mise.jdx.dev/ | 在持久磁盘管理多个固定版本的开发运行时及私有运行库。 |
 | mtphotos | MTPhotos相册 | net tool | /cgi-bin/luci/admin/services/mtphotos | https://mtmt.tech/ | MTPhotos是一款简单、好用的照片管理系统。 |
