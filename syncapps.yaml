@@ -849,3 +849,14 @@ apps:
               remote: openwrt-app-actions/applications/changeguard
         luci: []
         meta: []
+
+    ikev2-manager:
+        services:
+            - local: apps/ikev2-manager/ikev2-manager-core
+              remote: openwrt-app-actions/applications/ikev2-manager-core
+        luci:
+            - local: apps/ikev2-manager/luci-app-ikev2-manager
+              remote: openwrt-app-actions/applications/luci-app-ikev2-manager
+        meta:
+            - local: apps/ikev2-manager/app-meta-ikev2-manager
+              remote: openwrt-app-meta/applications/app-meta-ikev2-manager
