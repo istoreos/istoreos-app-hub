@@ -39,24 +39,66 @@ ipv6wl_lan_dev() {
 }
 
 # current /64 prefix from lan device (e.g. 240e:3b0:1234:5600)
+# 把任意 IPv6 地址（可含 :: 压缩、可带 /len）规整成 /64 的 4 组前缀：
+#   2001:db8::1            -> 2001:db8:0:0
+#   2409:8a3c:2114:8380::1 -> 2409:8a3c:2114:8380
+ipv6wl_net64() {
+	awk '
+	function net64(a,   parts, head, tail, hn, tn, miss, i, k, res, H, T, G) {
+		sub(/\/[0-9]*$/, "", a)
+		if (a !~ /:/) return ""
+		if (index(a, "::") > 0) {
+			split(a, parts, "::")
+			head = parts[1]; tail = parts[2]
+			hn = (head == "") ? 0 : split(head, H, ":")
+			tn = (tail == "") ? 0 : split(tail, T, ":")
+			miss = 8 - hn - tn
+			if (miss < 0) return ""
+			k = 0
+			for (i = 1; i <= hn; i++) G[++k] = H[i]
+			for (i = 1; i <= miss; i++) G[++k] = "0"
+			for (i = 1; i <= tn; i++) G[++k] = T[i]
+		} else {
+			k = split(a, G, ":")
+			if (k != 8) return ""
+		}
+		res = G[1]
+		for (i = 2; i <= 4; i++) res = res ":" ((i <= k) ? G[i] : "0")
+		return res
+	}
+	{ out = net64($0); if (out != "") print out }
+	'
+}
+
 ipv6wl_prefix() {
 	local dev addr p
 	dev=$(ipv6wl_lan_dev)
-	addr=$(ip -6 addr show dev "$dev" scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | head -n1)
-	[ -n "$addr" ] || addr=$(ip -6 addr show br-lan scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | head -n1)
-	# fallback: any global address on a non-lo device
-	if [ -z "$addr" ]; then
-		addr=$(ip -6 addr show scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | grep -v '^::' | head -n1)
+
+	# 1) 最可靠：内核路由表里的 /64（网络地址，已是正确压缩形式）
+	p=$(ip -6 route show dev "$dev" 2>/dev/null | awk '/proto kernel/ && $1 ~ /\/64$/ { sub(/\/64$/, "", $1); print $1; exit }')
+	if [ -z "$p" ]; then
+		p=$(ip -6 route show 2>/dev/null | awk '/proto kernel/ && $1 ~ /\/64$/ && $0 ~ ("dev " d) { sub(/\/64$/, "", $1); print $1; exit }' d="$dev")
 	fi
-	# fallback: delegated prefix from wan6 status
-	if [ -z "$addr" ]; then
-		p=$(ubus call network.interface.wan6 status 2>/dev/null | jsonfilter -e '@["ipv6-prefix"][0].address' 2>/dev/null | awk -F: '{print $1":"$2":"$3":"$4}')
-		[ -n "$p" ] && { echo "$p"; return 0; }
+	case "$p" in fd*) p="" ;; esac
+
+	# 2) 退回：LAN 全局地址 + 掩码长度，按 8 组展开后自己算 /64
+	if [ -z "$p" ]; then
+		addr=$(ip -6 addr show dev "$dev" scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | head -n1)
+		[ -n "$addr" ] || addr=$(ip -6 addr show br-lan scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | head -n1)
+		# fallback: any global address on a non-lo device
+		if [ -z "$addr" ]; then
+			addr=$(ip -6 addr show scope global 2>/dev/null | awk '/inet6/{print $2}' | grep -vi '^fd' | grep -v '^::' | head -n1)
+		fi
+		[ -n "$addr" ] && p=$(printf '%s\n' "${addr%%/*}" | ipv6wl_net64)
 	fi
-	[ -n "$addr" ] || return 1
-	p=$(echo "${addr%%/*}" | awk -F: 'NF>=4 {print $1":"$2":"$3":"$4}')
+
+	# 3) 退回：wan6 委派前缀
+	if [ -z "$p" ]; then
+		p=$(ubus call network.interface.wan6 status 2>/dev/null | jsonfilter -e '@["ipv6-prefix"][0].address' 2>/dev/null | head -n1 | ipv6wl_net64)
+	fi
+
 	[ -n "$p" ] || return 1
-	echo "$p"
+	printf '%s\n' "$p"
 }
 
 # ---------- validation / normalisation ----------
@@ -317,6 +359,18 @@ ipv6wl_lock() {
 
 ipv6wl_unlock() { rmdir "$IPV6WL_LOCK" 2>/dev/null; }
 
+# apply 失败时把 firewall 配置还原
+ipv6wl_fw_rollback() {
+	[ -s "$IPV6WL_TMP/fw.bak" ] || return 1
+	cp "$IPV6WL_TMP/fw.bak" /etc/config/firewall || return 1
+	uci -q commit firewall
+	/etc/init.d/firewall restart >/dev/null 2>&1 || fw4 restart >/dev/null 2>&1
+	return 0
+}
+
+# 防火墙是否真的起来了（不是只看进程）
+ipv6wl_fw_loaded() { nft list table inet fw4 >/dev/null 2>&1; }
+
 # rebuild uci firewall rules from ipv6wl config. idempotent (signature check).
 ipv6wl_apply() {
 	local enabled prefix sig oldsig r sec n=0 target proto addr ports src name fwchanged=0
@@ -325,6 +379,8 @@ ipv6wl_apply() {
 	enabled=$(ipv6wl_enabled)
 	prefix=$(ipv6wl_prefix)
 	[ -n "$prefix" ] || prefix=$(uci -q get ipv6wl.settings.prefix)
+	# 统一成 4 组（顺手修正老版本缓存的 "2001:db8::1" 这类错误前缀）
+	[ -n "$prefix" ] && prefix=$(printf '%s\n' "$prefix" | ipv6wl_net64)
 
 	if [ "$enabled" = "1" ] && [ -n "$prefix" ]; then
 		ipv6wl_render "$prefix" > "$IPV6WL_TMP/rules.new"
@@ -335,7 +391,8 @@ ipv6wl_apply() {
 
 	sig=$(md5sum "$IPV6WL_TMP/rules.new" | awk '{print $1}')
 	oldsig=$(uci -q get ipv6wl.settings.sig)
-	if [ "$sig" = "$oldsig" ]; then
+	# 规则没变、且防火墙确实在跑，才算“无需重做”；否则重试一次
+	if [ "$sig" = "$oldsig" ] && ipv6wl_fw_loaded; then
 		# rules unchanged, but keep cached prefix fresh so the UI shows it
 		if [ -n "$prefix" ] && [ "$(uci -q get ipv6wl.settings.prefix)" != "$prefix" ]; then
 			uci set "ipv6wl.settings.prefix=$prefix"
@@ -345,6 +402,9 @@ ipv6wl_apply() {
 		ipv6wl_unlock
 		return 0
 	fi
+
+	# 备份当前 firewall 配置，校验/加载失败时回滚
+	uci export firewall > "$IPV6WL_TMP/fw.bak" 2>/dev/null
 
 	# delete our old firewall sections
 	for r in $(uci -q show firewall 2>/dev/null | sed -n 's/^firewall\.\(ipv6wl_[^=]*\)=rule$/\1/p'); do
@@ -369,13 +429,38 @@ ipv6wl_apply() {
 	done < "$IPV6WL_TMP/rules.new"
 	uci commit firewall
 
+	# 1) 只做语法/引用校验，不真正加载
+	if command -v fw4 >/dev/null 2>&1; then
+		if ! fw4 check >/dev/null 2>&1; then
+			logger -t ipv6wl "fw4 check failed, rolling back (rules unchanged)"
+			ipv6wl_fw_rollback
+			ipv6wl_unlock
+			return 2
+		fi
+	fi
+
+	# 2) 真正加载，并等防火墙起来（最多 ~6 秒）
+	/etc/init.d/firewall restart >/dev/null 2>&1 || fw4 restart >/dev/null 2>&1
+	local i=0
+	while [ "$i" -lt 12 ]; do
+		ipv6wl_fw_loaded && break
+		i=$((i + 1)); sleep 0.5
+	done
+	if ! ipv6wl_fw_loaded; then
+		logger -t ipv6wl "firewall failed to load, rolling back to previous config"
+		ipv6wl_fw_rollback
+		/etc/init.d/firewall restart >/dev/null 2>&1 || fw4 restart >/dev/null 2>&1
+		ipv6wl_unlock
+		return 3
+	fi
+
+	# 3) 确认加载成功后才写「已应用」签名；失败时留旧签名，下次刷新会重试
 	uci set "ipv6wl.settings.sig=$sig"
 	uci set "ipv6wl.settings.updated=$(date +%s)"
 	[ -n "$prefix" ] && uci set "ipv6wl.settings.prefix=$prefix"
 	uci commit ipv6wl
 
-	/etc/init.d/firewall restart >/dev/null 2>&1 || fw4 restart >/dev/null 2>&1
-	logger -t ipv6wl "applied $n firewall rule(s), prefix=${prefix:-none}"
+	logger -t ipv6wl "applied $(wc -l < "$IPV6WL_TMP/rules.new" | tr -d ' ') firewall rule(s), prefix=${prefix:-none}"
 	ipv6wl_unlock
 	return 0
 }

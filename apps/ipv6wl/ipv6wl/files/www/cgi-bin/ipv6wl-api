@@ -121,7 +121,7 @@ case "$METHOD $REQ" in
 			fail 400 "${msg:-save failed}"
 		fi
 		rm -f "$errf"
-		ipv6wl_apply >/dev/null 2>&1
+		ipv6wl_apply >/dev/null 2>&1 || fail 500 "firewall reload failed, previous rules restored"
 		ok "{\"id\":\"$newid\"}" "saved $newid"
 		;;
 
@@ -129,17 +129,17 @@ case "$METHOD $REQ" in
 		id=$(pget id)
 		if [ -z "$id" ]; then fail 400 "missing id"; fi
 		ipv6wl_rule_delete "$id" || fail 404 "rule not found"
-		ipv6wl_apply >/dev/null 2>&1
+		ipv6wl_apply >/dev/null 2>&1 || fail 500 "firewall reload failed, previous rules restored"
 		ok "{\"id\":\"$(jesc "$id")\"}" "deleted $id"
 		;;
 
 	"POST /apply")
-		ipv6wl_apply >/dev/null 2>&1
+		ipv6wl_apply >/dev/null 2>&1 || fail 500 "firewall reload failed, previous rules restored"
 		ok "$(ipv6wl_status_json)" "apply"
 		;;
 
 	"POST /refresh")
-		ipv6wl_apply >/dev/null 2>&1
+		ipv6wl_apply >/dev/null 2>&1 || fail 500 "firewall reload failed, previous rules restored"
 		ok "$(ipv6wl_status_json)" "refresh"
 		;;
 
@@ -162,7 +162,7 @@ case "$METHOD $REQ" in
 		case "$ae" in 1|true|on) uci set ipv6wl.settings.api_enabled=1 ;; 0|false|off) uci set ipv6wl.settings.api_enabled=0 ;; esac
 		case "$ld" in 1|3|7|30) uci set "ipv6wl.settings.log_days=$ld"; /usr/share/ipv6wl/logtrim.sh >/dev/null 2>&1 ;; esac
 		uci commit ipv6wl
-		ipv6wl_apply >/dev/null 2>&1
+		ipv6wl_apply >/dev/null 2>&1 || fail 500 "firewall reload failed, previous rules restored"
 		ok "$(ipv6wl_status_json)" "settings"
 		;;
 

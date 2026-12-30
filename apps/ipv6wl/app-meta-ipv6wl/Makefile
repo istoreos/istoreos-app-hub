@@ -1,6 +1,6 @@
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=1.0.0
+PKG_VERSION:=1.0.1
 PKG_RELEASE:=1
 META_TITLE:=IPv6 白名单
 META_TITLE.en:=IPv6 Whitelist
