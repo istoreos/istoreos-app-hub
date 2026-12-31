@@ -20,6 +20,7 @@
 {"id":"dsh","type":"native","depends":["dsh-native","luci-app-dsh","luci-i18n-dsh-zh-cn"],"autoconf":true,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"emby","type":"docker","depends":["docker-deps","luci-app-emby","luci-i18n-emby-zh-cn"],"autoconf":true,"istorec":true,"init":false,"config":true,"luci":true}
 {"id":"excalidraw","type":"docker","depends":["docker-deps","luci-app-excalidraw","luci-i18n-excalidraw-zh-cn"],"autoconf":false,"istorec":true,"init":false,"config":true,"luci":true}
+{"id":"fail2banop","type":"native","depends":["fail2banop","luci-app-fail2banop"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"fastnet","type":"native","depends":["fastnet","luci-app-fastnet","luci-i18n-fastnet-zh-cn"],"autoconf":true,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"floatip","type":"native","depends":["floatip","luci-app-floatip","luci-i18n-floatip-zh-cn"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"gogs","type":"docker","depends":["docker-deps","luci-app-gogs","luci-i18n-gogs-zh-cn"],"autoconf":false,"istorec":true,"init":false,"config":true,"luci":true}
