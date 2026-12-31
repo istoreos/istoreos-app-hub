@@ -860,3 +860,12 @@ apps:
         meta:
             - local: apps/ikev2-manager/app-meta-ikev2-manager
               remote: openwrt-app-meta/applications/app-meta-ikev2-manager
+
+    consolelive:
+        services: []
+        luci:
+            - local: apps/consolelive/luci-app-consolelive
+              remote: openwrt-app-actions/applications/luci-app-consolelive
+        meta:
+            - local: apps/consolelive/app-meta-consolelive
+              remote: openwrt-app-meta/applications/app-meta-consolelive
