@@ -246,8 +246,12 @@ apps:
         services:
             - local: apps/fail2banop/fail2banop
               remote: openwrt-app-actions/applications/fail2banop
-        luci: []
-        meta: []
+        luci:
+            - local: apps/fail2banop/luci-app-fail2banop
+              remote: openwrt-app-actions/applications/luci-app-fail2banop
+        meta:
+            - local: apps/fail2banop/app-meta-fail2banop
+              remote: openwrt-app-meta/applications/app-meta-fail2banop
     fastnet:
         services:
             - local: apps/fastnet/fastnet

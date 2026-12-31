@@ -374,6 +374,23 @@
     "meta_dir": "apps/excalidraw/app-meta-excalidraw"
   },
   {
+    "id": "fail2banop",
+    "title": "Fail2Ban 防护",
+    "description": "监控 SSH 与 LuCI 登录失败，并在 nftables 中临时封禁来源 IP。",
+    "description_en": "Monitor failed SSH and LuCI logins and temporarily block source IPs with nftables.",
+    "tags": [
+      "network",
+      "security"
+    ],
+    "website": "https://github.com/linkease/fail2ban-openwrt",
+    "author": "linkease",
+    "version": "1.0.2",
+    "release": "1",
+    "depends": "+fail2banop +luci-app-fail2banop",
+    "luci_entry": "/cgi-bin/luci/admin/services/fail2banop",
+    "meta_dir": "apps/fail2banop/app-meta-fail2banop"
+  },
+  {
     "id": "fastnet",
     "title": "FastNet 网络测速",
     "description": "FastNet 提供网络测速与网络诊断 Web UI，默认端口 3200。",
@@ -519,7 +536,7 @@
     ],
     "website": "https://github.com/lisiimage/openwrt-ipsec-vpn-manager",
     "author": "lisiimage",
-    "release": "6",
+    "release": "7",
     "depends": "+luci-app-ikev2-manager",
     "luci_entry": "/cgi-bin/luci/admin/vpn/ipsec",
     "meta_dir": "apps/ikev2-manager/app-meta-ikev2-manager"
@@ -540,6 +557,23 @@
     "depends": "+luci-app-immich +luci-i18n-immich-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/immich",
     "meta_dir": "apps/immich/app-meta-immich"
+  },
+  {
+    "id": "ipv6wl",
+    "title": "IPv6 白名单",
+    "description": "按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API",
+    "description_en": "Per-device IPv6 whitelist manager: nftables allow/deny rules by IPv6 suffix, prefix auto-follow, LuCI page and HTTP API",
+    "tags": [
+      "firewall",
+      "net"
+    ],
+    "website": "https://github.com/istoreos/istoreos-app-hub/tree/main/apps/ipv6wl",
+    "author": "mki-",
+    "version": "1.0.0",
+    "release": "1",
+    "depends": "+ipv6wl +luci-app-ipv6wl",
+    "luci_entry": "/cgi-bin/luci/admin/ipv6wl",
+    "meta_dir": "apps/ipv6wl/app-meta-ipv6wl"
   },
   {
     "id": "istoredup",

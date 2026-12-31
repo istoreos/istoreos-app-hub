@@ -26,6 +26,7 @@ Format: `id — title — description`
 - dsh — DSH — DeepSeek Harness Web 工作台，支持标准 Native 与 Docker 运行方式，提供模型、会话、工具、审批和插件能力。
 - emby — Emby影院 — Emby是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。
 - excalidraw — Excalidraw画板 — Excalidraw是支持多人协同的私有化在线画板工具。
+- fail2banop — Fail2Ban 防护 — 监控 SSH 与 LuCI 登录失败，并在 nftables 中临时封禁来源 IP。
 - fastnet — FastNet 网络测速 — FastNet 提供网络测速与网络诊断 Web UI，默认端口 3200。
 - floatip — 浮动网关 — 浮动网关可以让你在内网有两个相互备份的网关，出现问题会相互切换。
 - gogs — Gogs服务 — 一款极易搭建的自助Git服务。
@@ -36,6 +37,7 @@ Format: `id — title — description`
 - iconhub — IconHub 图标补完计划 — 为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理
 - ikev2-manager — IPsec VPN 管理 — 通过 LuCI 配置 IKEv2、L2TP/IPsec 和 Cisco XAuth，管理设备证书、吊销和加密备份。
 - immich — immich相册 — Immich 是一个自我托管的照片和视频管理解决方案。
+- ipv6wl — IPv6 白名单 — 按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API
 - istoredup — iStoreDup — iStoreOS 容器版。此插件已废弃，iStoreOS 请使用更方便的「ShadoWRT」，保留此插件仅为其他系统体验 iStoreOS 之用
 - istoreenhance — KSpeeder(原iStore增强) — KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。
 - istorepanel — 1Panel — 1Panel 是新一代的 Linux 服务器运维管理面板

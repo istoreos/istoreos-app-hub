@@ -26,6 +26,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | dsh | DSH | ai docker native | /cgi-bin/luci/admin/services/dsh | https://github.com/deepseek-ai/deepseek-harness | DeepSeek Harness Web 工作台，支持标准 Native 与 Docker 运行方式，提供模型、会话、工具、审批和插件能力。 |
 | emby | Emby影院 | multimedia net | /cgi-bin/luci/admin/services/emby | https://emby.media/ | Emby是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。 |
 | excalidraw | Excalidraw画板 | multimedia net | /cgi-bin/luci/admin/services/excalidraw | https://excalidraw.com/ | Excalidraw是支持多人协同的私有化在线画板工具。 |
+| fail2banop | Fail2Ban 防护 | network security | /cgi-bin/luci/admin/services/fail2banop | https://github.com/linkease/fail2ban-openwrt | 监控 SSH 与 LuCI 登录失败，并在 nftables 中临时封禁来源 IP。 |
 | fastnet | FastNet 网络测速 | networking service | /cgi-bin/luci/admin/services/fastnet | https://www.koolcenter.com/t/topic/9148 | FastNet 提供网络测速与网络诊断 Web UI，默认端口 3200。 |
 | floatip | 浮动网关 | net tool | /cgi-bin/luci/admin/services/floatip | https://github.com/linkease/nas-packages | 浮动网关可以让你在内网有两个相互备份的网关，出现问题会相互切换。 |
 | gogs | Gogs服务 | net tool | /cgi-bin/luci/admin/services/gogs | https://gogs.io/ | 一款极易搭建的自助Git服务。 |
@@ -36,6 +37,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | iconhub | IconHub 图标补完计划 | net tool | /cgi-bin/luci/admin/services/iconhub | https://github.com/Rabbit-Spec/IconHub-iStoreOS | 为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理 |
 | ikev2-manager | IPsec VPN 管理 | networking service | /cgi-bin/luci/admin/vpn/ipsec | https://github.com/lisiimage/openwrt-ipsec-vpn-manager | 通过 LuCI 配置 IKEv2、L2TP/IPsec 和 Cisco XAuth，管理设备证书、吊销和加密备份。 |
 | immich | immich相册 | ai multimedia | /cgi-bin/luci/admin/services/immich | https://www.immich.app | Immich 是一个自我托管的照片和视频管理解决方案。 |
+| ipv6wl | IPv6 白名单 | firewall net | /cgi-bin/luci/admin/ipv6wl | https://github.com/istoreos/istoreos-app-hub/tree/main/apps/ipv6wl | 按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API |
 | istoredup | iStoreDup | system | /cgi-bin/luci/admin/services/istoredup | https://www.istoreos.com | iStoreOS 容器版。此插件已废弃，iStoreOS 请使用更方便的「ShadoWRT」，保留此插件仅为其他系统体验 iStoreOS 之用 |
 | istoreenhance | KSpeeder(原iStore增强) | nas service | /cgi-bin/luci/admin/services/istoreenhance | https://kspeeder.com/ | KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。 |
 | istorepanel | 1Panel | net | /cgi-bin/luci/admin/services/istorepanel | https://1panel.cn/index.html | 1Panel 是新一代的 Linux 服务器运维管理面板 |
