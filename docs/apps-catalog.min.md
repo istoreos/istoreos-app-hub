@@ -17,6 +17,7 @@ Format: `id — title — description`
 - cloudreve — Cloudreve 私有云盘 — 支持多家存储驱动的自建网盘系统，Web 界面管理文件、分享、WebDAV。
 - codeserver — CodeServer — 一个在线版本的VSCode，可以在线开发。
 - codex — Codex — 在 iStoreOS 上安装并通过浏览器终端运行 OpenAI Codex 编码代理。
+- consolelive — ConsoleLive — 接收 PS5 原生播送或局域网 RTMP 推流，在局域网观看、转推至已授权的目标，或在本地显示弹幕。
 - crossdesk — CrossDesk — CrossDesk 自托管信令与 TURN 中继服务，为 CrossDesk 客户端提供设备注册、在线状态与远程会话信令，直连失败时经 TURN 中继媒体。
 - ddnsto — DDNSTO路由远程 — DDNSTO内网穿透，可以外网远程你的路由器
 - demon — 容器魔王 — 【魔王现世】为 iStoreOS 特制，收益更高。每月至高可赚「千元」，现在上线秒领「30天20%收益加成」，挂机托管自动赚米，拿到手软！替代网心云的「容器魔方」。
@@ -36,6 +37,7 @@ Format: `id — title — description`
 - iconhub — IconHub 图标补完计划 — 为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理
 - ikev2-manager — IPsec VPN 管理 — 通过 LuCI 配置 IKEv2、L2TP/IPsec 和 Cisco XAuth，管理设备证书、吊销和加密备份。
 - immich — immich相册 — Immich 是一个自我托管的照片和视频管理解决方案。
+- ipv6wl — IPv6 白名单 — 按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API
 - istoredup — iStoreDup — iStoreOS 容器版。此插件已废弃，iStoreOS 请使用更方便的「ShadoWRT」，保留此插件仅为其他系统体验 iStoreOS 之用
 - istoreenhance — KSpeeder(原iStore增强) — KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。
 - istorepanel — 1Panel — 1Panel 是新一代的 Linux 服务器运维管理面板
