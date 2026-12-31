@@ -12,6 +12,8 @@
 
 ## 构建与来源
 
+- 商店和桌面共用 [Honk 文档站的 daeuniverse 图标](https://github.com/daeuniverse/repo-for-linux/blob/b27d2ddaa87b0d73ea1895580e64ac6b2aade69f/docs/public/daeuniverse.png)，从 640×640 等比缩至 192×192，保留透明背景。[上游图形素材](https://github.com/daeuniverse/assets/tree/b704160d3b9f295ec1eac453980aa72433bb3906)的 MIT 许可声明随元包安装到 `/usr/share/licenses/app-meta-honk/logo.txt`。本适配由社区维护。
+
 - [honk v0.1.0-beta.8](https://github.com/daeuniverse/honk/tree/v0.1.0-beta.8)（GPL-3.0-only）：使用[该版本官方发布](https://github.com/daeuniverse/honk/releases/tag/v0.1.0-beta.8)的两种静态 musl full 归档。随包保留核心许可证、Doona 与 Doona Lite 的许可和第三方声明。分发时请依 GPL 同步提供相应版本的完整对应源码、构建材料及许可信息，不能只分发二进制。
 - [OpenWrt 配置、procd、LuCI 与翻译](https://github.com/daeuniverse/openwrt-packages/tree/dc6714316c6a56522da8395e6c18e6122541954e) 来自 daeuniverse（GPL-3.0-or-later）。两个补丁分别调整内核检查与安全默认值，以及移除独立 APK 更新入口和跨服务操作。所有下载均由 SDK 在构建时按 SHA-256 验证。
 - 按 `syncapps.yaml` 同步运行包和元包。在匹配目标的 25.12 SDK 中准备 LuCI 的 `po2lmo` 主机工具与标准依赖，运行包按普通 OpenWrt 包构建；元包使用 `openwrt-app-meta` 的 `meta.mk`。运行包和元包同步更新版本。商店仅需安装 `app-meta-honk`。
