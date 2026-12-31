@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "honk",
+  "name": "Honk",
+  "staticRoot": "/usr/share/honk",
+  "icon": "logo.png",
+  "desktop": {
+    "mode": "builtin",
+    "component": "LuciContainer",
+    "props": {
+      "initialPath": "/cgi-bin/luci/admin/services/honk",
+      "contentOnly": true,
+      "isolation": "scoped-dom-css",
+      "mountIds": [
+        "root",
+        "app"
+      ],
+      "hideChrome": true,
+      "preloadScripts": [
+        "/luci-static/linkeasefull-embed/embed-prelude.js"
+      ],
+      "preloadStyles": [
+        "/luci-static/linkeasefull-embed/embed.css"
+      ]
+    }
+  },
+  "standalone": {
+    "url": "/cgi-bin/luci/admin/services/honk"
+  },
+  "window": {
+    "width": 1024,
+    "height": 740,
+    "singleton": true
+  },
+  "capabilities": [
+    "honk",
+    "openwrt",
+    "luci",
+    "network"
+  ],
+  "categories": [
+    "network",
+    "service",
+    "openwrt"
+  ]
+}

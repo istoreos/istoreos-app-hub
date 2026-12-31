@@ -476,6 +476,23 @@
     "meta_dir": "apps/homeassistant/app-meta-homeassistant"
   },
   {
+    "id": "honk",
+    "title": "Honk",
+    "description": "基于 eBPF 的透明代理与分流工具，提供 LuCI 和 Doona 管理界面。仅适用于内置 BTF 的 iStoreOS 25.12，默认不启动。",
+    "description_en": "eBPF transparent proxy and routing with LuCI and Doona. Requires iStoreOS 25.12 with kernel BTF. Disabled by default.",
+    "tags": [
+      "network",
+      "service"
+    ],
+    "website": "https://github.com/daeuniverse/honk",
+    "author": "daeuniverse (Honk), jimohuaxue (iStoreOS)",
+    "version": "0.1.0_beta8",
+    "release": "1",
+    "depends": "+honk",
+    "luci_entry": "/cgi-bin/luci/admin/services/honk",
+    "meta_dir": "apps/honk/app-meta-honk"
+  },
+  {
     "id": "htreader",
     "title": "HTReader在线读书",
     "description": "HTReader 是一个网页版本在线读书。",
@@ -519,7 +536,7 @@
     ],
     "website": "https://github.com/lisiimage/openwrt-ipsec-vpn-manager",
     "author": "lisiimage",
-    "release": "6",
+    "release": "7",
     "depends": "+luci-app-ikev2-manager",
     "luci_entry": "/cgi-bin/luci/admin/vpn/ipsec",
     "meta_dir": "apps/ikev2-manager/app-meta-ikev2-manager"
@@ -540,6 +557,23 @@
     "depends": "+luci-app-immich +luci-i18n-immich-zh-cn +docker-deps",
     "luci_entry": "/cgi-bin/luci/admin/services/immich",
     "meta_dir": "apps/immich/app-meta-immich"
+  },
+  {
+    "id": "ipv6wl",
+    "title": "IPv6 白名单",
+    "description": "按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API",
+    "description_en": "Per-device IPv6 whitelist manager: nftables allow/deny rules by IPv6 suffix, prefix auto-follow, LuCI page and HTTP API",
+    "tags": [
+      "firewall",
+      "net"
+    ],
+    "website": "https://github.com/istoreos/istoreos-app-hub/tree/main/apps/ipv6wl",
+    "author": "mki-",
+    "version": "1.0.0",
+    "release": "1",
+    "depends": "+ipv6wl +luci-app-ipv6wl",
+    "luci_entry": "/cgi-bin/luci/admin/ipv6wl",
+    "meta_dir": "apps/ipv6wl/app-meta-ipv6wl"
   },
   {
     "id": "istoredup",

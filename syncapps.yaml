@@ -306,6 +306,14 @@ apps:
         meta:
             - local: apps/homeassistant/app-meta-homeassistant
               remote: openwrt-app-meta/applications/app-meta-homeassistant
+    honk:
+        services:
+            - local: apps/honk/honk
+              remote: openwrt-app-actions/applications/honk
+        luci: []
+        meta:
+            - local: apps/honk/app-meta-honk
+              remote: openwrt-app-meta/applications/app-meta-honk
     htreader:
         services: []
         luci:

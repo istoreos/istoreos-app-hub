@@ -1,0 +1,306 @@
+Install the shared UI in a private namespace and leave upgrades to iStore.
+Do not install the APK helper, grant exec access or control dae through UCI.
+
+--- a/luci-lib-daeuniverse/htdocs/luci-static/resources/daeuniverse/service.js
++++ b/luci-lib-daeuniverse/htdocs/luci-static/resources/daeuniverse/service.js
+@@ -9 +8,0 @@
+-'require request';
+@@ -19,3 +17,0 @@
+- *   other          the service that cannot run at the same time; starting this
+- *                  one stops that one first, and turning Start at boot on here
+- *                  turns it off there in the same Save & Apply
+@@ -351,2 +347 @@
+-		// The other service may not be installed; its Start at boot is then left alone
+-		return Promise.all([ uci.load(this.app.name), L.resolveDefault(uci.load(this.app.other)) ]).then(() => {
++		return uci.load(this.app.name).then(() => {
+@@ -359 +354 @@
+-			}), this.queryPackages().catch(error => ({ error })) ]);
++			}) ]);
+@@ -525,206 +519,0 @@
+-	/* Packages */
+-
+-	async packageCommand(args) {
+-		const command = '/usr/libexec/daeuniverse-pkg';
+-		// rpc.declare has no per-call timeout in LuCI 25.12. Only the index
+-		// refresh needs longer than the default; the helper bounds it to 25s.
+-		const result = args[0] === 'check' ? await new Promise((resolve, reject) => {
+-			const call = { object: 'file', method: 'exec', raise: true, resolve, reject };
+-			request.post(rpc.getBaseURL(), {
+-				jsonrpc: '2.0', id: 'daeuniverse-check', method: 'call',
+-				params: [ rpc.getSessionID(), 'file', 'exec', { command, params: args } ]
+-			}, { timeout: 28000, nobatch: true, credentials: true })
+-				.then(response => rpc.parseCallReply(call, response), reject);
+-		}) : await fs.exec(command, args);
+-		if (result.code !== 0) {
+-			const error = new Error(_('apk exited with code %s.').format(result.code));
+-			error.output = (result.stdout || '') + (result.stderr || '');
+-			error.exitCode = result.code;
+-			throw error;
+-		}
+-		return JSON.parse(result.stdout);
+-	},
+-
+-	queryPackages(app = this.app.name) {
+-		return this.packageCommand([ 'installed', app ]);
+-	},
+-
+-	/* `tag` is 'div' for text in the version field: LuCI's widgets render a
+-	   field's text in a div, and themes style a p in a section as section
+-	   prose, which Argon indents away from the value column. */
+-	packageHint(names, tag = 'p') {
+-		return E(tag, {}, _('To use this feed\'s version, run %s; other packages can be added to the same command.')
+-			.format('apk add ' + names.map(name => name + '@daeuniverse').join(' ')));
+-	},
+-
+-	packageError(error, tag = 'p') {
+-		const output = error.output ?? error.message;
+-		const nodes = [ E(tag, {}, error.message), E('pre', { 'class': 'du-log' }, output) ];
+-		const pinned = [ 'dae', 'honk', 'luci-app-dae', 'luci-app-honk', 'luci-lib-daeuniverse',
+-			'luci-i18n-daeuniverse-zh-cn', 'luci-i18n-daeuniverse-zh-tw',
+-			'v2ray-geoip', 'v2ray-geosite' ].filter(name =>
+-				new RegExp('breaks: world\\[' + name + '(?=[\\]@<>=~])').test(output));
+-		if (pinned.length)
+-			nodes.push(this.packageHint(pinned, tag));
+-		return nodes;
+-	},
+-
+-	async handleCheckUpdates() {
+-		this.checkButton.disabled = true;
+-		this.packageStatus.replaceChildren(_('Checking for updates…'));
+-		try {
+-			const result = await this.packageCommand([ 'check', this.app.name ]);
+-			const installed = await this.queryPackages();
+-			if (!installed.some(pkg => pkg.name === this.app.name))
+-				throw new Error(_('Not installed'));
+-			const updates = result.packages.filter(pkg => installed.some(current => current.name === pkg.name));
+-			const warning = tag => result.warning ? [
+-				E(tag, {}, _('Package index update failed; using available indexes.')),
+-				E('pre', { 'class': 'du-log' }, result.warning)
+-			] : [];
+-			if (!updates.length) {
+-				this.packageStatus.replaceChildren(...warning('div'), E('div', {}, _('Up to date')));
+-				return;
+-			}
+-			this.packageStatus.replaceChildren();
+-			const current = Object.fromEntries(installed.map(pkg => [ pkg.name, pkg.version ]));
+-			const boxes = updates.map(pkg => E('input', { 'type': 'checkbox', 'checked': true, 'value': pkg.name,
+-				'change': () => { upgrade.disabled = !boxes.some(box => box.checked); } }));
+-			const upgrade = E('button', {
+-				'class': 'btn cbi-button-action',
+-				'click': () => this.handleUpgrade(boxes.filter(box => box.checked).map(box => box.value))
+-			}, _('Upgrade'));
+-			ui.showModal(_('Upgrade'), [
+-				...warning('p'),
+-				E('p', {}, _('Select the packages to upgrade:')),
+-				// Rows, not a list: Bootstrap gives li its muted text color.
+-				E('div', {}, updates.map((pkg, i) => E('div', {}, E('label', {}, [
+-					boxes[i], ' ', pkg.name + ': ' + current[pkg.name] + ' → ' + pkg.version
+-				])))),
+-				E('p', {}, _('Upgrading %s restarts the service and interrupts connections for a few seconds; upgrading only the other packages reloads it. Continue?').format(this.app.name)),
+-				E('div', { 'class': 'right' }, [
+-					E('button', { 'class': 'btn', 'click': ui.hideModal }, _('Cancel')),
+-					' ',
+-					upgrade
+-				])
+-			]);
+-		}
+-		catch (error) {
+-			this.packageStatus.replaceChildren(...this.packageError(error, 'div'));
+-		}
+-		finally {
+-			this.checkButton.disabled = false;
+-		}
+-	},
+-
+-	showPackageJob(status, message) {
+-		this.packageLog = E('pre', { 'class': 'du-log', 'aria-live': 'polite' }, status.log || '');
+-		this.packageProgress = E('p', { 'class': 'spinning' }, message || _('Upgrading…'));
+-		ui.showModal(_('Upgrade'), [ this.packageProgress, this.packageLog ]);
+-	},
+-
+-	async handleUpgrade(packages) {
+-		this.checkButton.disabled = true;
+-		this.packageLaunchError = null;
+-		this.showPackageJob({});
+-		let previous;
+-		try {
+-			previous = await this.packageCommand([ 'status' ]);
+-		}
+-		catch (error) {
+-			this.finishPackageJob(this.packageError(error), false);
+-			return;
+-		}
+-		this.packagePreviousJob = previous.id;
+-		try {
+-			const status = previous.running ? previous :
+-				await this.packageCommand([ 'upgrade', this.app.name, ...packages ]);
+-			this.showPackageJob(status, previous.running || status.already_running ? _('An upgrade is already running.') : null);
+-		}
+-		catch (error) {
+-			if (error.exitCode != null || error.name === 'PermissionError') {
+-				this.finishPackageJob(this.packageError(error), false);
+-				return;
+-			}
+-			// A reload of rpcd can lose even the launch reply. Observe the job;
+-			// never submit a second transaction to guess whether it started.
+-			this.packageLaunchError = error;
+-		}
+-		this.packagePolling = true;
+-		this.packagePollFailure = null;
+-	},
+-
+-	async pollPackageJob() {
+-		if (!this.packagePolling)
+-			return;
+-		try {
+-			const status = await this.packageCommand([ 'status' ]);
+-			if (this.packageLaunchError && status.id === this.packagePreviousJob)
+-				throw this.packageLaunchError;
+-			if (status.running) {
+-				this.checkButton.disabled = true;
+-				if (!this.packageProgress)
+-					this.showPackageJob(status, _('An upgrade is already running.'));
+-				else if (this.packagePollFailure)
+-					this.packageProgress.replaceChildren(_('Upgrading…'));
+-				this.packageLog.textContent = status.log;
+-				this.packageLog.scrollTop = this.packageLog.scrollHeight;
+-			}
+-			else if (status.code != null && this.packageProgress) {
+-				if (status.code !== 0) {
+-					const error = new Error(_('apk exited with code %s.').format(status.code));
+-					error.output = status.log;
+-					this.finishPackageJob(this.packageError(error), false);
+-				}
+-				else {
+-					// Query again after postinst (and rpcd) have finished. A pinned
+-					// world entry can make apk return zero without changing anything.
+-					const installed = (await Promise.all([ this.queryPackages('dae'), this.queryPackages('honk') ])).flat();
+-					const current = Object.fromEntries(installed.map(pkg => [ pkg.name, pkg.version ]));
+-					const before = Object.fromEntries(status.before.map(pkg => [ pkg.name, pkg.version ]));
+-					const unchanged = status.packages.filter(name => !current[name] || current[name] === before[name]);
+-					this.finishPackageJob([
+-						E('pre', { 'class': 'du-log' }, status.log),
+-						...(unchanged.length ? [
+-							E('p', {}, _('These packages were not upgraded: %s').format(unchanged.join(', '))),
+-							this.packageHint(unchanged)
+-						] : [ E('p', {}, _('Upgrade complete.')) ])
+-					], true);
+-				}
+-			}
+-			else {
+-				if (this.packageLaunchError)
+-					throw this.packageLaunchError;
+-				this.packagePolling = false;
+-				this.checkButton.disabled = false;
+-			}
+-			this.packagePollFailure = null;
+-			this.packageLaunchError = null;
+-		}
+-		catch (error) {
+-			// rpcd restarts while LuCI packages are installed. Allow two minutes
+-			// of failed polls, independently of how long the download takes.
+-			this.packagePollFailure ??= Date.now();
+-			if (Date.now() - this.packagePollFailure < 120000) {
+-				if (this.packageProgress)
+-					this.packageProgress.replaceChildren(_('Waiting for the package manager to reconnect…'));
+-				return;
+-			}
+-			this.finishPackageJob([
+-				E('p', {}, _('Unable to read upgrade status. The job may still be running; reload to reconnect.')),
+-				...this.packageError(error)
+-			], false);
+-		}
+-	},
+-
+-	finishPackageJob(nodes, reload) {
+-		this.packagePolling = false;
+-		this.checkButton.disabled = false;
+-		this.packageProgress = null;
+-		ui.showModal(_('Upgrade'), [ ...nodes,
+-			E('div', { 'class': 'right' }, E('button', {
+-				'class': 'btn', 'click': reload ? () => window.location.reload() : ui.hideModal
+-			}, _('Close')))
+-		]);
+-	},
+-
+@@ -776 +565 @@
+-		const { name, other } = this.app;
++		const { name } = this.app;
+@@ -782,10 +570,0 @@
+-			// dae and honk cannot run at the same time: the other one stops first,
+-			// and the start waits until it has let go of the network.
+-			let stoppedOther = false;
+-			if (action === 'start' && await isRunning(other)) {
+-				await callInitAction(other, 'stop');
+-				if (!await waitRunning(other, false, 20))
+-					return notify(_('%s did not stop, the service was not started.').format(other), 'warning');
+-				stoppedOther = true;
+-			}
+-
+@@ -799,2 +577,0 @@
+-			if (stoppedOther)
+-				notify(_('%s was stopped first, because dae and honk cannot run at the same time.').format(other), 'info');
+@@ -827,2 +604,2 @@
+-	async render([ entry, files, installed ]) {
+-		const { name, title, other, defaultConfig } = this.app;
++	async render([ entry, files ]) {
++		const { name, title, defaultConfig } = this.app;
+@@ -853,5 +629,0 @@
+-		this.packageStatus = E('div', { 'aria-live': 'polite' });
+-		this.checkButton = E('button', {
+-			'class': 'btn cbi-button', 'type': 'button',
+-			'click': () => this.handleCheckUpdates()
+-		}, _('Check for updates'));
+@@ -859,5 +631 @@
+-		o.renderWidget = () => E('div', {}, [
+-			E('span', {}, installed.error ? _('Unable to read version: %s').format(installed.error.message)
+-				: installed.find(pkg => pkg.name === name)?.version || _('Not installed')),
+-			' ', this.checkButton, this.packageStatus
+-		]);
++		o.renderWidget = () => E('span', {}, this.app.version);
+@@ -871,8 +638,0 @@
+-		// Only one of dae and honk may start at boot. Both changes go out in the
+-		// same apply; a page whose other service is not installed has not loaded
+-		// its package and leaves it alone.
+-		o.write = function(section_id, value) {
+-			if (value === '1' && isOn(uci.get(other, 'config', 'enabled')))
+-				uci.set(other, 'config', 'enabled', '0');
+-			return form.Flag.prototype.write.call(this, section_id, value);
+-		};
+@@ -977,3 +736,0 @@
+-			this.packagePolling = true;
+-			this.checkButton.disabled = true;
+-			poll.add(() => this.pollPackageJob(), 2);
+--- a/luci-app-honk/htdocs/luci-static/resources/view/honk/main.js
++++ b/luci-app-honk/htdocs/luci-static/resources/view/honk/main.js
+@@ -2 +2 @@
+-'require daeuniverse.service as service';
++'require honk.service as service';
+@@ -78,2 +78 @@
+-		// Both create dae0/daens and hook the same interfaces: only one may run.
+-		other: 'dae',
++		version: '@HONK_VERSION@',
+--- a/luci-app-honk/root/usr/share/rpcd/acl.d/luci-app-honk.json
++++ b/luci-app-honk/root/usr/share/rpcd/acl.d/luci-app-honk.json
+@@ -7,4 +7 @@
+-				"/etc/honk/*": [ "list", "read" ],
+-				"/usr/libexec/daeuniverse-pkg installed *": [ "exec" ],
+-				"/usr/libexec/daeuniverse-pkg check *": [ "exec" ],
+-				"/usr/libexec/daeuniverse-pkg status": [ "exec" ]
++				"/etc/honk/*": [ "list", "read" ]
+@@ -13 +10 @@
+-				"file": [ "list", "read", "exec" ],
++				"file": [ "list", "read" ],
+@@ -17 +14 @@
+-			"uci": [ "honk", "dae", "network" ]
++			"uci": [ "honk", "network" ]
+@@ -21,2 +18 @@
+-				"/etc/honk/*": [ "write" ],
+-				"/usr/libexec/daeuniverse-pkg upgrade *": [ "exec" ]
++				"/etc/honk/*": [ "write" ]
+@@ -25 +21 @@
+-				"file": [ "write", "exec" ],
++				"file": [ "write" ],
+@@ -28 +24 @@
+-			"uci": [ "honk", "dae" ]
++			"uci": [ "honk" ]
