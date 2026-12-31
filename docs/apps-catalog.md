@@ -32,10 +32,12 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | heimdall | Heimdall | net service | /cgi-bin/luci/admin/services/heimdall | https://heimdall.site/ | Heimdall 应用程序仪表板是所有 Web 应用程序的仪表板。不过，它不需要仅限于应用程序，您可以添加任何您喜欢的链接 |
 | hermes | Hermes | ai docker | /cgi-bin/luci/admin/services/hermes | https://get-hermes.ai/ | 运行在您的服务器上的自我改进型人工智能代理。它采用跨会话累积的分层内存、在您离线时运行的定时任务调度程序，以及自动保存可重用程序的技能系统。 |
 | homeassistant | Home Assistant | net service | /cgi-bin/luci/admin/services/homeassistant | https://www.home-assistant.io/ | 开源智能家居系统，将本地控制和隐私放在首位。 |
+| honk | Honk | network service | /cgi-bin/luci/admin/services/honk | https://github.com/daeuniverse/honk | 基于 eBPF 的透明代理与分流工具，提供 LuCI 和 Doona 管理界面。仅适用于内置 BTF 的 iStoreOS 25.12，默认不启动。 |
 | htreader | HTReader在线读书 | net | /cgi-bin/luci/admin/services/htreader | https://github.com/hectorqin/reader | HTReader 是一个网页版本在线读书。 |
 | iconhub | IconHub 图标补完计划 | net tool | /cgi-bin/luci/admin/services/iconhub | https://github.com/Rabbit-Spec/IconHub-iStoreOS | 为 OpenWrt 与 iStoreOS 局域网设备提供 5,380+ 自定义图标、设备备注与 DHCP 静态绑定管理 |
 | ikev2-manager | IPsec VPN 管理 | networking service | /cgi-bin/luci/admin/vpn/ipsec | https://github.com/lisiimage/openwrt-ipsec-vpn-manager | 通过 LuCI 配置 IKEv2、L2TP/IPsec 和 Cisco XAuth，管理设备证书、吊销和加密备份。 |
 | immich | immich相册 | ai multimedia | /cgi-bin/luci/admin/services/immich | https://www.immich.app | Immich 是一个自我托管的照片和视频管理解决方案。 |
+| ipv6wl | IPv6 白名单 | firewall net | /cgi-bin/luci/admin/ipv6wl | https://github.com/istoreos/istoreos-app-hub/tree/main/apps/ipv6wl | 按设备（IPv6 后缀）管理 IPv6 访问白名单：nftables 放行/拦截、前缀变化自动跟随、Web 管理页与 HTTP API |
 | istoredup | iStoreDup | system | /cgi-bin/luci/admin/services/istoredup | https://www.istoreos.com | iStoreOS 容器版。此插件已废弃，iStoreOS 请使用更方便的「ShadoWRT」，保留此插件仅为其他系统体验 iStoreOS 之用 |
 | istoreenhance | KSpeeder(原iStore增强) | nas service | /cgi-bin/luci/admin/services/istoreenhance | https://kspeeder.com/ | KSpeeder 为 Docker 镜像、软件包/文件下载和 GitHub/GitLab 公开仓库克隆提供网络加速。 |
 | istorepanel | 1Panel | net | /cgi-bin/luci/admin/services/istorepanel | https://1panel.cn/index.html | 1Panel 是新一代的 Linux 服务器运维管理面板 |

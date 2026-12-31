@@ -1,0 +1,65 @@
+Use iStoreOS kernel facilities and keep the admin listener on loopback.
+Do not import feed-specific autostart or external BTF handling.
+
+--- a/honk/files/honk.config
++++ b/honk/files/honk.config
+@@ -1,0 +2 @@
++	option enabled '0'
+--- a/honk/files/honk.init
++++ b/honk/files/honk.init
+@@ -23,7 +23,2 @@
+-# enabled decides whether the service starts at boot (1) or not (0). The
+-# package ships no such option; its uci-defaults script sets it, to 0 on a fresh
+-# install and on the first boot of a new image, and keeps the user's value
+-# across upgrades and a sysupgrade that keeps the settings. The rc.d link stays
+-# enabled, so boot runs at every boot and checks the option. Start, stop and
+-# restart always work.
+-#
++# The UCI switch controls boot. A fresh install is disabled; explicit starts
++# remain possible. Do not mount bpffs before checking the running kernel.
+@@ -73,5 +68 @@
+-	# dae creates the same dae0 link pair and daens namespace and hooks the
+-	# same interfaces, so the two never run at the same time. LuCI stops dae
+-	# before it starts honk; started any other way while dae runs, honk
+-	# refuses. A dae that is stopping can still hold the link pair for a
+-	# moment; procd restarts honk shortly after.
++	# Refuse to race dae for the same hooks; never stop another service.
+@@ -93,4 +84,2 @@
+-	# apk does not stop at the failed check of vmlinux-btf-builtin, so a kernel
+-	# without BTF can still get here
+-	if [ ! -e /sys/kernel/btf/vmlinux ] && [ ! -e /usr/lib/debug/boot/vmlinux ]; then
+-		logger -t honk "the kernel has no BTF: add the kmods repository, then run 'apk update && apk upgrade vmlinux-btf-builtin'"
++	if [ ! -r /sys/kernel/btf/vmlinux ] || [ ! -r /sys/fs/cgroup/cgroup.controllers ]; then
++		logger -t honk "honk requires built-in kernel BTF and cgroup v2"
+@@ -104 +93 @@
+-	grep -qs ' /sys/fs/bpf bpf ' /proc/mounts || mount -t bpf bpf /sys/fs/bpf
++	grep -qs ' /sys/fs/bpf bpf ' /proc/mounts || mount -t bpf bpf /sys/fs/bpf || return 1
+--- a/honk/files/config.dae
++++ b/honk/files/config.dae
+@@ -13,9 +13,2 @@
+-# Open http://<router LAN IP>:9527/ from the LAN, for example
+-# http://192.168.1.1:9527/. Use the IP address: honk refuses host names such as
+-# openwrt.lan. The page uses plain HTTP, like LuCI; the default firewall keeps
+-# port 9527 closed on WAN. To keep it on the router only, listen on
+-# 127.0.0.1:9527 and reach it with ssh -L 9527:127.0.0.1:9527 root@<router>.
+-#
+-# The first visit creates the administrator. Sign in to edit configuration.
+-# For a reverse proxy, terminate TLS there; for token authentication, replace
+-# password_auth with secret.
++# Keep Doona on loopback, including first administrator setup.
++# Forward the local port with SSH on a trusted client before opening the UI.
+@@ -70,6 +62,0 @@
+-    # Clash-compatible API (optional; served on loopback only). The embedded
+-    # doona UI uses the native API below.
+-    clash_api {
+-        external_controller: '127.0.0.1:9090'
+-        default_mode: 'Rule'
+-    }
+@@ -78 +65 @@
+-        listen: '0.0.0.0:9527'
++        listen: '127.0.0.1:9527'
+--- a/luci-app-honk/htdocs/luci-static/resources/honk/nativeapi.js
++++ b/luci-app-honk/htdocs/luci-static/resources/honk/nativeapi.js
+@@ -72 +72 @@
+-		'    listen: \'0.0.0.0:9527\'',
++		'    listen: \'127.0.0.1:9527\'',
