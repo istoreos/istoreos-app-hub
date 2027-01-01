@@ -44,8 +44,8 @@ case "$ACTION" in
 table inet ps5dns {
 	chain prerouting {
 		type nat hook prerouting priority -110; policy accept;
-		ip saddr $TARGET udp dport 53 counter redirect to :5353 comment "ps5blu: only jailed PS5 DNS -> update-block instance"
-		ip saddr $TARGET tcp dport 53 counter redirect to :5353 comment "ps5blu: only jailed PS5 DNS TCP -> update-block instance"
+		ip saddr $TARGET udp dport 53 counter dnat ip to $HOST:5353 comment "ps5blu: only jailed PS5 DNS -> update-block instance"
+		ip saddr $TARGET tcp dport 53 counter dnat ip to $HOST:5353 comment "ps5blu: only jailed PS5 DNS TCP -> update-block instance"
 	}
 }
 EOF

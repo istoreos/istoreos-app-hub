@@ -2,7 +2,7 @@
 
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=1.3.5
+PKG_VERSION:=1.3.6
 PKG_RELEASE:=1
 META_TITLE:=PS5 Blu-Point 越狱
 META_TITLE.en:=PS5 Blu-Point Jailbreak

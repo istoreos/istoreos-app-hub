@@ -1,10 +1,11 @@
-# PS5 Blu-Point 简体中文版（v1.3.5）
+# PS5 Blu-Point 简体中文版（v1.3.6）
 
 > 基于 [Gl0ttis/ps5-blu-point](https://github.com/Gl0ttis/ps5-blu-point)（DHCPv6 预认证远程代码执行，PS5 4.03–13.60，14.42 起已修补）的汉化与工程化分支。
 > 本 fork：[lzq960605/ps5-blu-point](https://github.com/lzq960605/ps5-blu-point)，工作分支 **`zh-cn`**。
 > **一句话看懂**：以前 PS5 每次开机都要手动打开 Y2JB / 小地球 之类的越狱工具点一下；现在路由器装好这个中文插件、PS5 填一次手动 IP，之后每次开机**自动越狱（约 16.5 秒）**，并**自动打开插件管理器、按你保存的清单把 kstuff-ng 等插件逐个开好**，全程不用敲命令。
 
-> 核心回退到上游已确认正常的提交 **`02d673f`**（2026-12-27，Merge PR #19；Issue #31 中 13.00 实测越狱成功且 Media→Games 的 CE-108262-9 回归不再出现）。v1.3.4 曾同步到 `b80354b`，但社区报告 11.00/12.4/13.60 在最新链上出现 SceShellUI 崩溃（CE-108262-9），故 v1.3.5 恢复到 02d673f 的 kexp→elfldr 链。
+> 核心回退到上游已确认正常的提交 **`02d673f`**（2026-12-27，Merge PR #19；Issue #31 中 13.00 实测越狱成功且 Media→Games 的 CE-108262-9 回归不再出现）。v1.3.4 曾同步到 `b80354b`，但社区报告 11.00/12.4/13.60 在最新链上出现 SceShellUI 崩溃（CE-108262-9），故 v1.3.6 恢复到 02d673f 的 kexp→elfldr 链。
+> v1.3.6 修复：`ps5blu-updateblock.sh` 的 DNS 规则由 `redirect to :5353` 改为 `dnat ip to $HOST:5353`（显式转到 `10.77.0.1:5353`），解决 br-lan 主地址 192.168.10.1 导致的 DNS 无响应/PS5 越狱后无网。
 
 核心 02d673f（含 v1.3.3 的 derive-N/bootstrap 修复与 PR #19 的 2.00 GOT leak 修复）已由上游/社区在 13.00 验证可正常越狱且不触发 CE-108262-9；本分支 v1.3.3 曾在 13.60 实机跑通 cad94db 旧链。本分支尚未在 13.60 实机复测 02d673f，保留 v1.3.3 作为回退也可。越狱成功后路由器自动推送 **pldmgr v0.6.6**，由它按 `autoload.txt` 自动加载插件（kstuff-ng 等）。
 
@@ -12,7 +13,7 @@
 
 ### 一张图看懂整个项目
 
-![一图看懂 PS5 Blu-Point 简体中文版 v1.3.5](docs/zh/00_all_in_one.png)
+![一图看懂 PS5 Blu-Point 简体中文版 v1.3.6](docs/zh/00_all_in_one.png)
 
 > 也可以直接打开 [docs/zh/00_all_in_one.png](docs/zh/00_all_in_one.png)（1600×2790 长图）。
 
@@ -57,7 +58,7 @@
 
 ### 3. Windows 一键破解工具（GUI，简体中文）
 - `windows/PS5_BluPoint_一键破解.py` / `一键破解.bat`：Tkinter 图形界面；
-- PyInstaller 单文件 exe 发布：`windows/dist/PS5_BluPoint_v1.3.5_win_x64.exe`（内置 `exploit.py/poc.py/rop.py/offsets.py/kaslr_leak.py/chains/external` 全部最新代码，运行时不需装上游脚本）；
+- PyInstaller 单文件 exe 发布：`windows/dist/PS5_BluPoint_v1.3.6_win_x64.exe`（内置 `exploit.py/poc.py/rop.py/offsets.py/kaslr_leak.py/chains/external` 全部最新代码，运行时不需装上游脚本）；
 - 功能：管理员自提权、自动列网卡并预选有线、临时加 `10.77.0.1/24`（退出还原）、固件默认 13.60（失败可自动回退相邻版本）、payload `relapse`、实时中文日志；
 - 前置：管理员、`pip install scapy`、安装 [Npcap](https://npcap.com/)（Windows 发 IPv6 RA）；PS5 手动 IP `10.77.0.2 / 255.255.255.0 / 网关 10.77.0.1 / DNS 10.77.0.1`；
 - Windows 工具负责一键越狱本身；自动推送 pldmgr（autoload）目前是 OpenWrt 插件 daemon 的功能。
@@ -84,7 +85,7 @@ PS5 重启/点“测试互联网连接” → 约 16.5 秒：
 
 - 耗时：成功轮约 16.5–33 秒（含一次 62 秒慢轮）；`Exploit time` 从首个 Solicit 起算；
 - 稳定性：上游 `b1366cc`（工作区迁出 libSceNet pool）之后，成功轮越狱后主机不再必崩（可进 pldmgr/WFM 界面）；但 13.60 仍非 100% 命中，失败轮可能卡在 relapse 的 `park_workers/setup_batch/kread_batch` 或报 `ConnectionResetError`、`Echo failed (0B)`、`timed out`，主机可能卡死/自动重启 → 长按电源 10–15 秒强制关机、等 20 秒再开即可恢复；daemon 的冷却 300s + 连续 2 次失败熔断避免循环追打；
-- Issue #31（2027-01-01）：11.00/12.4/13.0/13.60 报告最新 b80354b 链出现 Media→Games 卡死/SceShellUI 崩溃 CE-108262-9；`02d673f` 在 13.00 实测恢复正常。v1.3.5 已回退核心到 02d673f；本分支尚未在 13.60 实机复测 02d673f。
+- Issue #31（2027-01-01）：11.00/12.4/13.0/13.60 报告最新 b80354b 链出现 Media→Games 卡死/SceShellUI 崩溃 CE-108262-9；`02d673f` 在 13.00 实测恢复正常。v1.3.6 已回退核心到 02d673f；本分支尚未在 13.60 实机复测 02d673f。
 
 ### 安全/使用提醒
 - 越狱后 `libSceNet` 定时器线程/网络栈被改写，PSN 登录、“测试互联网连接”等网络操作可能异常或崩溃；**重启主机即恢复**（越狱为内存态）。建议只在需要时手动启用，不作为日常开机常驻；
@@ -123,7 +124,7 @@ uci commit ps5blu
 每次越狱成功后 daemon 写 `/var/run/ps5blu.done` 并退出；要再跑一次：`rm -f /var/run/ps5blu.done /var/run/ps5blu.fused /tmp/ps5blu.log; uci set ps5blu.main.enabled=1; uci commit; /etc/init.d/ps5blu restart`。
 
 ### B. Windows 一键工具
-下载 Release 里的 `PS5_BluPoint_v1.3.5_win_x64.exe`，右键**以管理员身份运行**；exe 内置 Python+scapy，只需装一次 Npcap 驱动。PS5 改手动 IP `10.77.0.2` 后点「开始一键破解」，再在 PS5 点“测试互联网连接”或重启。也可直接源码运行 `windows\一键破解.bat`（需 Python 3.8+、scapy、Npcap）。
+下载 Release 里的 `PS5_BluPoint_v1.3.6_win_x64.exe`，右键**以管理员身份运行**；exe 内置 Python+scapy，只需装一次 Npcap 驱动。PS5 改手动 IP `10.77.0.2` 后点「开始一键破解」，再在 PS5 点“测试互联网连接”或重启。也可直接源码运行 `windows\一键破解.bat`（需 Python 3.8+、scapy、Npcap）。
 
 ### C. 上游原始命令行（Linux / Windows 源码）
 仍可按上游 README 使用 `exploit.py --iface eth0 --target-ip 10.77.0.2 --firmware 13.60 --payload relapse`；本分支文件与上游 `11927c5` 同步。
