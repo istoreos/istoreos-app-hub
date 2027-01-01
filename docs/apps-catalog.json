@@ -223,6 +223,23 @@
     "meta_dir": "apps/codex/app-meta-codex"
   },
   {
+    "id": "consolelive",
+    "title": "ConsoleLive",
+    "description": "接收 PS5 原生播送或局域网 RTMP 推流，在局域网观看、转推至已授权的目标，或在本地显示弹幕。",
+    "description_en": "Receive PS5 broadcasts or LAN RTMP streams, watch on your network, relay to authorized destinations and display chat locally.",
+    "tags": [
+      "multimedia",
+      "net"
+    ],
+    "website": "https://arjenzhou.com/consolelive/",
+    "author": "arjenzhou",
+    "version": "1.0.0",
+    "release": "1",
+    "depends": "+luci-app-consolelive +luci-i18n-consolelive-zh-cn",
+    "luci_entry": "/cgi-bin/luci/admin/services/consolelive",
+    "meta_dir": "apps/consolelive/app-meta-consolelive"
+  },
+  {
     "id": "crossdesk",
     "title": "CrossDesk",
     "description": "CrossDesk 自托管信令与 TURN 中继服务，为 CrossDesk 客户端提供设备注册、在线状态与远程会话信令，直连失败时经 TURN 中继媒体。",

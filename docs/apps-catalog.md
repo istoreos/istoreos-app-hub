@@ -17,6 +17,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | cloudreve | Cloudreve 私有云盘 | nas service | /cgi-bin/luci/admin/nas/cloudreve | https://github.com/cloudreve/cloudreve | 支持多家存储驱动的自建网盘系统，Web 界面管理文件、分享、WebDAV。 |
 | codeserver | CodeServer | net tool | /cgi-bin/luci/admin/services/codeserver | https://coder.com/ | 一个在线版本的VSCode，可以在线开发。 |
 | codex | Codex | ai dev | /cgi-bin/luci/admin/services/codex | https://developers.openai.com/codex/cli | 在 iStoreOS 上安装并通过浏览器终端运行 OpenAI Codex 编码代理。 |
+| consolelive | ConsoleLive | multimedia net | /cgi-bin/luci/admin/services/consolelive | https://arjenzhou.com/consolelive/ | 接收 PS5 原生播送或局域网 RTMP 推流，在局域网观看、转推至已授权的目标，或在本地显示弹幕。 |
 | crossdesk | CrossDesk | net service | /cgi-bin/luci/admin/services/crossdesk | https://github.com/kunkundi/crossdesk-server | CrossDesk 自托管信令与 TURN 中继服务，为 CrossDesk 客户端提供设备注册、在线状态与远程会话信令，直连失败时经 TURN 中继媒体。 |
 | ddnsto | DDNSTO路由远程 | networking service | /cgi-bin/luci/admin/services/ddnsto | https://www.ddnsto.com/ | DDNSTO内网穿透，可以外网远程你的路由器 |
 | demon | 容器魔王 | net | /cgi-bin/luci/admin/services/demon | https://www.onethingcloud.com/ | 【魔王现世】为 iStoreOS 特制，收益更高。每月至高可赚「千元」，现在上线秒领「30天20%收益加成」，挂机托管自动赚米，拿到手软！替代网心云的「容器魔方」。 |
