@@ -31,6 +31,7 @@
 {"id":"iconhub","type":"native","depends":["luci-app-iconhub","luci-i18n-iconhub-zh-cn"],"autoconf":false,"istorec":false,"init":true,"config":true,"luci":true}
 {"id":"ikev2-manager","type":"native","depends":["luci-app-ikev2-manager"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"immich","type":"docker","depends":["docker-deps","luci-app-immich","luci-i18n-immich-zh-cn"],"autoconf":false,"istorec":true,"init":false,"config":true,"luci":true}
+{"id":"ipv6wl","type":"native","depends":["ipv6wl","luci-app-ipv6wl"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"istoredup","type":"docker","depends":["docker-deps","luci-app-istoredup","luci-i18n-istoredup-zh-cn"],"autoconf":true,"istorec":true,"init":false,"config":true,"luci":true}
 {"id":"istoreenhance","type":"native","depends":["istoreenhance","luci-app-istoreenhance","luci-i18n-istoreenhance-zh-cn"],"autoconf":true,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"istorepanel","type":"docker","depends":["docker-deps","luci-app-istorepanel","luci-i18n-istorepanel-zh-cn"],"autoconf":true,"istorec":true,"init":false,"config":true,"luci":true}
@@ -65,6 +66,7 @@
 {"id":"picoclaw","type":"native","depends":["luci-app-picoclaw-ng"],"autoconf":false,"istorec":false,"init":true,"config":true,"luci":true}
 {"id":"plex","type":"docker","depends":["docker-deps","luci-app-plex","luci-i18n-plex-zh-cn"],"autoconf":true,"istorec":true,"init":false,"config":true,"luci":true}
 {"id":"portalbitrate","type":"native","depends":["luci-app-portalbitrate","luci-i18n-portalbitrate-zh-cn","portalbitrate"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
+{"id":"ps5blu","type":"native","depends":["luci-app-ps5blu"],"autoconf":false,"istorec":false,"init":true,"config":true,"luci":true}
 {"id":"pve","type":"docker","depends":["docker-deps","luci-app-pve","luci-i18n-pve-zh-cn"],"autoconf":true,"istorec":true,"init":false,"config":true,"luci":true}
 {"id":"quarkopen","type":"native","depends":["luci-app-quarkopen","quarkopen"],"autoconf":false,"istorec":false,"init":false,"config":false,"luci":true}
 {"id":"rtbwmon","type":"native","depends":["luci-app-rtbwmon","luci-i18n-rtbwmon-zh-cn"],"autoconf":false,"istorec":false,"init":true,"config":false,"luci":true}

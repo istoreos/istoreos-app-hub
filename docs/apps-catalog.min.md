@@ -72,6 +72,7 @@ Format: `id — title — description`
 - picoclaw — PicoClaw 网关 — PicoClaw 的图形管理面板，默认 Gateway 模式，需要时临时打开 Launcher 面板改配置。
 - plex — Plex影院 — Plex是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。
 - portalbitrate — PS Portal 码率增强 — 解锁 PlayStation Portal 局域网串流码率上限（65 / 100 / 200 Mbps）
+- ps5blu — PS5 Blu-Point 越狱 — PS5 网页/DHCPv6 自动越狱管理（Blu-Point）：路由器开机自动对 PS5 发起 DHCPv6 预认证 RCE 并加载 Relapse 内核链，成功后自动投递 pldmgr；支持 PS5 2.00–13.60（14.42+ 已修补）。
 - pve — Proxmox虚拟机(PVE) — 运行在 iStoreOS 上面的 Proxmox(PVE) 虚拟机平台。
 - quarkopen — 夸克网盘直挂 — 把夸克网盘通过开放 API 直挂为本地 FUSE 文件系统，支持目录/文件缓存、顺序预读、Jellyfin 友好，带 LuCI 管理界面与开机自启。
 - rtbwmon — 实时流量 — 实时查看客户端网速，无后台服务

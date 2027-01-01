@@ -384,8 +384,8 @@
     ],
     "website": "https://github.com/linkease/fail2ban-openwrt",
     "author": "linkease",
-    "version": "1.0.2",
-    "release": "1",
+    "version": "1.0.3",
+    "release": "2",
     "depends": "+fail2banop +luci-app-fail2banop",
     "luci_entry": "/cgi-bin/luci/admin/services/fail2banop",
     "meta_dir": "apps/fail2banop/app-meta-fail2banop"
@@ -1145,6 +1145,23 @@
     "depends": "+portalbitrate +luci-app-portalbitrate +luci-i18n-portalbitrate-zh-cn",
     "luci_entry": "/cgi-bin/luci/admin/services/portalbitrate",
     "meta_dir": "apps/portalbitrate/app-meta-portalbitrate"
+  },
+  {
+    "id": "ps5blu",
+    "title": "PS5 Blu-Point 越狱",
+    "description": "PS5 网页/DHCPv6 自动越狱管理（Blu-Point）：路由器开机自动对 PS5 发起 DHCPv6 预认证 RCE 并加载 Relapse 内核链，成功后自动投递 pldmgr；支持 PS5 2.00–13.60（14.42+ 已修补）。",
+    "description_en": "Automatic PS5 web/DHCPv6 jailbreak manager (Blu-Point): the router runs the DHCPv6 pre-auth RCE against your PS5, loads the Relapse kernel chain and pushes pldmgr after success. Supports PS5 firmware 2.00–13.60 (patched in 14.42+).",
+    "tags": [
+      "net",
+      "service"
+    ],
+    "website": "https://github.com/lzq960605/ps5-blu-point-zh",
+    "author": "lzq960605",
+    "version": "1.3.6",
+    "release": "1",
+    "depends": "+luci-app-ps5blu",
+    "luci_entry": "/cgi-bin/luci/admin/services/ps5blu",
+    "meta_dir": "apps/ps5blu/app-meta-ps5blu"
   },
   {
     "id": "pve",

@@ -864,3 +864,12 @@ apps:
         meta:
             - local: apps/ikev2-manager/app-meta-ikev2-manager
               remote: openwrt-app-meta/applications/app-meta-ikev2-manager
+
+    ps5blu:
+        services: []
+        luci:
+            - local: apps/ps5blu/luci-app-ps5blu
+              remote: openwrt-app-actions/applications/luci-app-ps5blu
+        meta:
+            - local: apps/ps5blu/app-meta-ps5blu
+              remote: openwrt-app-meta/applications/app-meta-ps5blu
