@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "ps5blu",
+  "name": "PS5 Blu-Point 越狱",
+  "desktop": {
+    "mode": "builtin",
+    "component": "LuciContainer",
+    "props": { "initialPath": "/cgi-bin/luci/admin/services/ps5blu" }
+  },
+  "standalone": { "url": "/cgi-bin/luci/admin/services/ps5blu" },
+  "capabilities": [ "openwrt", "luci", "network" ],
+  "categories": [ "network", "service" ]
+}

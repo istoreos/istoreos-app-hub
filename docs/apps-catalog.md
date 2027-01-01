@@ -72,6 +72,7 @@ Auto-generated from `apps/*/app-meta-*/Makefile` via `make apps-catalog`.
 | picoclaw | PicoClaw 网关 | networking service | /cgi-bin/luci/admin/services/picoclaw | https://github.com/Gt841/luci-app-picoclaw-ng | PicoClaw 的图形管理面板，默认 Gateway 模式，需要时临时打开 Launcher 面板改配置。 |
 | plex | Plex影院 | multimedia net | /cgi-bin/luci/admin/services/plex | https://www.plex.tv/ | Plex是一个多媒体串流平台，可以让您方便地管理和串流您的媒体。 |
 | portalbitrate | PS Portal 码率增强 | net tool | /cgi-bin/luci/admin/services/portalbitrate | https://github.com/Rabbit-Spec/Portal-High-Bitrate-iStoreOS | 解锁 PlayStation Portal 局域网串流码率上限（65 / 100 / 200 Mbps） |
+| ps5blu | PS5 Blu-Point 越狱 | net service | /cgi-bin/luci/admin/services/ps5blu | https://github.com/lzq960605/ps5-blu-point-zh | PS5 网页/DHCPv6 自动越狱管理（Blu-Point）：路由器开机自动对 PS5 发起 DHCPv6 预认证 RCE 并加载 Relapse 内核链，成功后自动投递 pldmgr；支持 PS5 2.00–13.60（14.42+ 已修补）。 |
 | pve | Proxmox虚拟机(PVE) | system tool | /cgi-bin/luci/admin/services/pve | https://pve.proxmox.com/ | 运行在 iStoreOS 上面的 Proxmox(PVE) 虚拟机平台。 |
 | quarkopen | 夸克网盘直挂 | net storage | /cgi-bin/luci/admin/nas/quarkopen | https://github.com/LyricsGod/luci-app-quarkopen | 把夸克网盘通过开放 API 直挂为本地 FUSE 文件系统，支持目录/文件缓存、顺序预读、Jellyfin 友好，带 LuCI 管理界面与开机自启。 |
 | rtbwmon | 实时流量 | monitor net | /cgi-bin/luci/admin/status/rtbwmon | https://github.com/linkease/openwrt-app-actions/tree/main/applications/luci-app-rtbwmon | 实时查看客户端网速，无后台服务 |
