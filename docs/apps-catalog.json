@@ -1106,7 +1106,7 @@
     ],
     "website": "https://github.com/Gt841/luci-app-picoclaw-ng",
     "author": "Gt841",
-    "version": "3.0.2",
+    "version": "3.0.4",
     "release": "1",
     "depends": "+luci-app-picoclaw-ng",
     "luci_entry": "/cgi-bin/luci/admin/services/picoclaw",
