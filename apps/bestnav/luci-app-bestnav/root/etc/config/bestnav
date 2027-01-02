@@ -1,0 +1,7 @@
+config main 'main'
+	option enabled '1'
+	option port '10788'
+	option data_dir '/opt/bestnav'
+	option registry 'ccr.ccs.tencentyun.com/bestnav'
+	option image_tag '2.6.0'
+	option name 'bestnav'

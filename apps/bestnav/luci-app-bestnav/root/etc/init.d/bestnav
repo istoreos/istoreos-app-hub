@@ -1,0 +1,53 @@
+#!/bin/sh /etc/rc.common
+# BestNav 服务入口
+#
+# ★ 这里不 procd 常驻任何进程：真正的服务是容器，重启由 Docker 的
+#   restart=unless-stopped 负责。init.d 只做「开机拉起来」和「手动启停」。
+#
+# ★ 开机不做 install（不拉镜像、不重建容器）：
+#   路由器开机时外网可能还没通，重建会失败并把服务留在异常状态。
+#   首次安装由 iStore 的 config.sh 触发一次 install；之后这里只 start。
+
+START=99
+STOP=10
+
+CONFIG=bestnav
+CTL=/usr/libexec/istorec/bestnav.sh
+
+is_enabled() {
+	local enabled
+	config_load "$CONFIG"
+	config_get_bool enabled main enabled 1
+	[ "$enabled" = "1" ]
+}
+
+start() {
+	is_enabled || return 0
+	[ -x "$CTL" ] || return 1
+	[ -x /usr/bin/docker ] || {
+		logger -t bestnav "docker 未安装，跳过启动"
+		return 0
+	}
+	# START=99 仍会排在 S99dockerd 前面（按名字排序），所以不能阻塞等 Docker，
+	# 否则会把 dockerd 一起卡住。后台等守护进程就绪后再 docker start。
+	(
+		i=0
+		while [ "$i" -lt 30 ]; do
+			docker info >/dev/null 2>&1 && break
+			sleep 1
+			i=$((i + 1))
+		done
+		"$CTL" start >/dev/null 2>&1
+	) &
+}
+
+stop() {
+	[ -x "$CTL" ] && "$CTL" stop >/dev/null 2>&1
+	return 0
+}
+
+restart() {
+	stop
+	sleep 1
+	start
+}

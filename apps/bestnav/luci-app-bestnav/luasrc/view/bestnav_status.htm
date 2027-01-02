@@ -1,0 +1,44 @@
+<script type="text/javascript">//<![CDATA[
+	XHR.poll(5, '<%=url("admin/services/bestnav_status")%>', null,
+		function(x, st)
+		{
+			var tb = document.getElementById('bestnav_status');
+			if (!st || !tb)
+				return;
+
+			var open = '<br/><br/><input class="btn cbi-button cbi-button-apply" type="button"'
+				+ ' value=" 打开 BestNav "'
+				+ ' onclick="window.open(\'http://\' + window.location.hostname + \':\' + st.port + \'/\')"/>';
+
+			if (!st.docker)
+			{
+				tb.innerHTML = '<em style="color:#c00">未检测到 Docker，请先在 iStore 安装并启动 Docker。</em>';
+			}
+			else if (!st.deployed)
+			{
+				tb.innerHTML = '<em style="color:#c00">尚未部署</em>'
+					+ '<br/><span>改好上面的端口与数据目录后点「保存并应用」，首次部署需拉取镜像，约几分钟。</span>';
+			}
+			else if (st.running)
+			{
+				tb.innerHTML = '<em style="color:green">正在运行</em>'
+					+ ' <span>（端口 ' + st.port + '，数据目录 ' + st.data + '）</span>'
+					+ open;
+			}
+			else
+			{
+				tb.innerHTML = '<em style="color:#c00">容器已部署但未运行（' + st.state + '）</em>'
+					+ '<br/><span>刚保存配置时请等待镜像拉取完成；持续如此请执行 logread 或 '
+					+ '<code>/usr/libexec/istorec/bestnav.sh logs</code> 查看原因。</span>'
+					+ open;
+			}
+		}
+	);
+//]]></script>
+
+<fieldset class="cbi-section">
+	<legend>运行状态</legend>
+	<p id="bestnav_status">
+		<em>正在收集数据...</em>
+	</p>
+</fieldset>
