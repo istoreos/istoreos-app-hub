@@ -1,0 +1,55 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: luci-app-bestnav\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "BestNav"
+msgstr "BestNav"
+
+msgid "Self-hosted navigation dashboard running in Docker containers."
+msgstr "自托管导航面板，以 Docker 容器方式运行。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Start the container on boot and keep it running."
+msgstr "开机自动启动容器并保持运行。"
+
+msgid "Web port"
+msgstr "Web 端口"
+
+msgid "Host port mapped to the container's 3000. Default 10788."
+msgstr "映射到容器内 3000 的宿主端口，默认 10788。"
+
+msgid "Data directory"
+msgstr "数据目录"
+
+msgid "Where navigation data lives. Must be on a mounted disk (e.g. /mnt/nvme/bestnav), never in flash."
+msgstr "导航数据的存放位置。请放在挂载的磁盘上（如 /mnt/nvme/bestnav），不要放在闪存里。"
+
+msgid "Image tag"
+msgstr "镜像版本"
+
+msgid "BestNav image version to deploy, e.g. 2.6.0."
+msgstr "要部署的镜像版本，例如 2.6.0。"
+
+msgid "Image registry"
+msgstr "镜像仓库"
+
+msgid "Tencent Cloud registry by default; Docker Hub is used automatically if it fails."
+msgstr "默认走腾讯云仓库，拉取失败会自动回退 Docker Hub。"
+
+msgid "Container name"
+msgstr "容器名"
+
+msgid "Change only when running two instances side by side."
+msgstr "仅在同时运行两套实例时才需要修改。"
+
+msgid "Runtime status"
+msgstr "运行状态"
